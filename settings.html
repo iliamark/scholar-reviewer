@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scholar Reviewer – Settings</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#111827;color:#f3f4f6;font:15px Arial,sans-serif}
+.wrap{max-width:880px;margin:auto}h1{font-size:25px}h2{font-size:19px;margin:0 0 6px}
+.panel{border:1px solid #374151;border-radius:14px;padding:20px;margin:16px 0;background:#1f2937}
+.toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.muted{color:#9ca3af;font-size:13px}.error{color:#fca5a5}.good{color:#86efac}.warn{color:#fbbf24}
+a{color:#93c5fd}
+.btn{background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;color:#f3f4f6;text-decoration:none;cursor:pointer;font:inherit}
+.btn:hover{background:#374151}.btn:disabled{opacity:.5;cursor:default}
+.primary{background:#b91c1c;border:0;font-weight:bold;padding:12px 18px}.primary:hover{background:#991b1b}
+.danger{color:#fca5a5}
+input[type=text],input[type=date]{background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:9px;font:inherit}
+input[type=text]{flex:1;min-width:200px}input[type=date]{color-scheme:dark}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.person{border-top:1px solid #374151;padding:14px 0}.person:first-child{border-top:0}
+.name{font-weight:bold;font-size:16px}.opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:10px 0 6px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.result{border-top:1px solid #374151;padding:10px 0;display:flex;gap:12px;justify-content:space-between;align-items:center}
+.result:first-child{border-top:0}
+</style></head><body><div class="wrap">
+<div class="toolbar"><h1>Settings</h1><a class="btn" href="/">← Back to papers</a></div>
+
+<div class="panel">
+  <h2>Researchers you follow</h2>
+  <p class="muted">For each person choose what to import into your review list: papers <b>they wrote</b>, papers that <b>cite their work</b>, or both, published on or after the date. Papers come from OpenAlex, usually with the full abstract, and merge with ones already imported from your Scholar alerts.</p>
+  <div id="keyWarn" class="warn" hidden>No OpenAlex API key in config.ini yet: searches and imports will be very limited.</div>
+  <div id="follows" class="muted">Loading...</div>
+</div>
+
+<div class="panel">
+  <h2>Follow someone new</h2>
+  <form id="searchForm" class="row" onsubmit="search(event)">
+    <input type="text" id="q" placeholder="Researcher name, e.g. Scott Aaronson" autocomplete="off">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p class="muted">Several people can share a name: check the institution and topics before following.</p>
+  <div id="results"></div>
+</div>
+
+<div class="panel">
+  <h2>Import</h2>
+  <div class="row"><button class="btn primary" id="importBtn" onclick="startImport()">⬇ Import from followed researchers now</button><span id="importStatus" class="muted"></span></div>
+  <p class="muted">The reviewer also does this automatically once a day, together with the Gmail scan, while it is running. Each import adds at most <span id="cap">1000</span> papers per researcher and kind (newest first).</p>
+</div>
+
+<div class="panel">
+  <h2>Google Scholar alert emails</h2>
+  <p class="muted">Which Scholar alerts you receive is set in Google Scholar itself:
+  <a href="https://scholar.google.com/scholar_alerts?view_op=list_alerts" target="_blank" rel="noopener noreferrer">manage your Scholar alerts</a>. The <b>Scan Scholar emails</b> button on the main page imports whatever they send.</p>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,body){
+  const opt=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Scholar':'1'},body:JSON.stringify(body)};
+  const r=await fetch(path,opt);let d={};try{d=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;}
+const defaultSince=(new Date().getFullYear()-1)+'-01-01';
+let follows=[],results=[];
+
+async function load(){
+  try{const d=await api('/api/follows');follows=d.follows;$('keyWarn').hidden=d.hasKey;render();}
+  catch(e){$('follows').textContent='Could not load: '+e.message;}}
+function lastLine(f){
+  if(!f.last_import)return 'Not imported yet.';
+  let r={};try{r=JSON.parse(f.last_result||'{}');}catch(e){}
+  const parts=[];if(r.papers!==undefined)parts.push(r.papers+' of their papers');if(r.citing!==undefined)parts.push(r.citing+' citing papers');
+  return 'Last import '+f.last_import.slice(0,10)+': '+(parts.join(', ')||'nothing selected')+' checked'+(r.capped?' (stopped at the '+r.capped+' limit)':'')+(r.error?' — error: '+r.error:'')+'.';}
+function render(){
+  if(!follows.length){$('follows').innerHTML='<p class="muted">Nobody yet. Search for a researcher below.</p>';return;}
+  $('follows').className='';
+  $('follows').innerHTML=follows.map((f,i)=>`<div class="person">
+    <div class="toolbar"><div><span class="name">${esc(f.name)}</span> <span class="muted">${esc(f.institution)} · <a href="https://openalex.org/authors/${esc(f.author_id)}" target="_blank" rel="noopener noreferrer">OpenAlex profile</a></span></div>
+    <button class="btn danger" onclick="removeF(${i})">Unfollow</button></div>
+    <div class="opts">
+      <label><input type="checkbox" ${f.papers?'checked':''} onchange="setF(${i},'papers',this.checked)"> Their papers</label>
+      <label><input type="checkbox" ${f.citations?'checked':''} onchange="setF(${i},'citations',this.checked)"> Papers citing them</label>
+      <label>Published since <input type="date" value="${esc(f.since)}" onchange="setF(${i},'since',this.value)"></label>
+      <button class="btn" onclick="counts(${i})">How many?</button>
+    </div>
+    <div class="muted" id="info${i}">${esc(lastLine(f))}</div></div>`).join('');}
+async function saveF(f){await api('/api/follows/save',f);}
+async function setF(i,field,val){
+  const f=follows[i];f[field]=field==='since'?val:(val?1:0);
+  try{await saveF(f);$('info'+i).className='good';$('info'+i).textContent='Saved.';}
+  catch(e){$('info'+i).className='error';$('info'+i).textContent='Not saved: '+e.message;}}
+async function removeF(i){
+  const f=follows[i];if(!confirm('Stop following '+f.name+'? Papers already imported stay in your list.'))return;
+  try{await api('/api/follows/delete',{author_id:f.author_id});await load();}catch(e){alert('Could not unfollow: '+e.message);}}
+async function counts(i){
+  const f=follows[i],el=$('info'+i);el.className='muted';el.textContent='Counting...';
+  try{const c=await api('/api/follows/counts',f);
+    el.textContent=`Since ${f.since}: ${c.papers.toLocaleString()} of their papers · about ${c.citing.toLocaleString()} papers citing them.`+
+      ((f.papers&&c.papers>c.cap)||(f.citations&&c.citing>c.cap)?` One import adds at most ${c.cap} per kind — pick a later date to narrow it.`:'');}
+  catch(e){el.className='error';el.textContent='Could not count: '+e.message;}}
+
+async function search(ev){
+  ev.preventDefault();const q=$('q').value.trim();if(!q)return;
+  $('results').innerHTML='<p class="muted">Searching...</p>';
+  try{const rs=results=await api('/api/authors?q='+encodeURIComponent(q));
+    if(!rs.length){$('results').innerHTML='<p class="muted">No researchers found.</p>';return;}
+    $('results').innerHTML=rs.map((a,i)=>{const have=follows.some(f=>f.author_id===a.id);
+      return `<div class="result"><div><div class="name">${esc(a.name)}</div>
+        <div class="muted">${esc(a.institution||'Institution unknown')} · ${a.works.toLocaleString()} works · cited ${a.citedBy.toLocaleString()} times</div>
+        <div class="muted">${esc(a.topics.join(' · '))} · <a href="https://openalex.org/authors/${esc(a.id)}" target="_blank" rel="noopener noreferrer">profile</a></div></div>
+        <button class="btn" ${have?'disabled':''} onclick="follow(${i},this)">${have?'Following':'Follow'}</button></div>`;}).join('');}
+  catch(e){$('results').innerHTML='<p class="error">Search failed: '+esc(e.message)+'</p>';}}
+async function follow(i,btn){
+  const a=results[i];btn.disabled=true;
+  try{await saveF({author_id:a.id,name:a.name,institution:a.institution,papers:1,citations:0,since:defaultSince});
+    btn.textContent='Following';await load();}
+  catch(e){btn.disabled=false;alert('Could not follow: '+e.message);}}
+
+async function startImport(){
+  try{await api('/api/jobs/follows',{});}catch(e){$('importStatus').className='error';$('importStatus').textContent=e.message;return;}
+  poll();}
+async function poll(){
+  let s;try{s=await api('/api/jobs');}catch(e){return;}
+  const p=s.progress||{},el=$('importStatus');$('importBtn').disabled=s.running;
+  if(s.running){
+    el.className='muted';
+    el.textContent=s.name!=='follows'&&s.name!=='daily'?'Another job is running ('+s.name+'); wait for it to finish.':
+      p.phase==='follows'?'Researcher '+Math.min((p.done||0)+1,p.total||0)+' of '+(p.total||0)+': '+(p.fetched||0)+' papers checked, '+(p.papers||0)+' new...':
+      p.phase==='abstracts'?'Fetching missing abstracts: '+(p.done||0)+' of '+(p.total||0)+'...':'Working...';
+    setTimeout(poll,1000);return;}
+  if(s.name==='follows'){
+    if(s.error){el.className='error';el.textContent='Stopped: '+s.error;}
+    else{el.className='good';el.textContent='Done: '+(p.fetched||0)+' papers checked, '+(p.papers||0)+' new in your list.'+(p.stopped?' Stopped early: '+p.stopped:'')+' Refresh the papers page to see them.';}
+    load();}}
+load();poll();
+</script></body></html>

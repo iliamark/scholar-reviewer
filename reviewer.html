@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><base target="_blank"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scholar Research Reviewer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#111827;color:#f3f4f6;font:15px Arial,sans-serif}.wrap{max-width:880px;margin:auto}h1{font-size:25px}.panel,.paper{border:1px solid #374151;border-radius:14px;padding:20px;margin:16px 0;background:#1f2937}.scan{width:100%;background:#b91c1c;color:white;border:0;font-size:18px;font-weight:bold;padding:20px;border-radius:12px;cursor:pointer}.scan:disabled,.secondary:disabled{opacity:.5;cursor:default}.secondary{background:#374151;color:white;border:1px solid #4b5563;padding:10px;border-radius:8px;cursor:pointer}.link{background:none;border:0;color:#9ca3af;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}.toolbar,.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.muted{color:#9ca3af;font-size:13px}.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.numbers>div{text-align:center;background:#111827;border-radius:8px;padding:12px}.numbers strong{font-size:25px;display:block}select,textarea{background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px}textarea{width:100%;min-height:85px;font:inherit}.title{font-size:24px;font-weight:bold;line-height:1.4;margin:15px 0}.abstract{white-space:pre-wrap;line-height:1.7;padding:18px;background:#111827;border-radius:8px;margin:15px 0}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.buttons button{border:0;border-radius:8px;padding:14px;font-weight:bold;cursor:pointer}.yes{background:#166534;color:white}.maybe{background:#a16207;color:white}.no{background:#991b1b;color:white}.buttons button.chosen{outline:3px solid #f9fafb;outline-offset:2px}.yes.chosen{box-shadow:0 0 22px 6px #22c55e}.maybe.chosen{box-shadow:0 0 22px 6px #facc15}.no.chosen{box-shadow:0 0 22px 6px #ef4444}.buttons button.chosen::after{content:' ✓'}a{color:#93c5fd}.mention{border-bottom:1px solid #374151;padding:10px 0}.warn{color:#fbbf24}.error{color:#fca5a5}.good{color:#86efac}.progress{height:8px;background:#374151;border-radius:8px;overflow:hidden}.bar{height:100%;background:#ef4444;width:0;transition:width .2s}.links{display:flex;gap:10px;flex-wrap:wrap}.links a{display:inline-block;background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;text-decoration:none}.links a:hover{background:#111827}.why{margin:14px 0}.why h3{margin:0 0 6px}.why ul{margin:0;padding-left:20px;line-height:1.6}.who{color:#c4b5fd;font-weight:bold}.who.new{color:#f87171;animation:newpulse 1.6s ease-in-out infinite}@keyframes newpulse{0%,100%{opacity:1;text-shadow:0 0 6px rgba(239,68,68,.75)}50%{opacity:.55;text-shadow:none}}@media(prefers-reduced-motion:reduce){.who.new{animation:none;text-shadow:0 0 6px rgba(239,68,68,.75)}}.cited{font-style:italic}.behind{font-size:13px;color:#fbbf24}.behind.ok{color:#86efac}.settings-btn{background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;color:#f3f4f6;text-decoration:none}.settings-btn:hover{background:#374151}.form{display:flex;gap:10px;flex-wrap:wrap}.form input{flex:1;min-width:200px;background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px;font:inherit}@media(max-width:600px){.numbers{grid-template-columns:repeat(2,1fr)}.buttons{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div class="toolbar"><h1>Scholar Research Reviewer</h1><span class="toolbar"><span id="behind" class="behind"></span><span id="stats" class="muted">Loading...</span><a class="settings-btn" href="/settings" title="Choose researchers to follow">⚙ Settings</a></span></div>
+<div class="panel" id="setup" hidden>
+  <h2 style="margin-top:0">Step 1 · Connect Gmail</h2>
+  <p>Put your Gmail address and a Gmail <b>app password</b> under <code>[gmail]</code> in <code>config.ini</code> (see README.md), then refresh this page.</p><p class="muted">No Gmail? You can still follow researchers through OpenAlex: click <a href="/settings">⚙ Settings</a> at the top.</p>
+</div>
+<div class="panel" id="initPanel" hidden>
+  <h2 style="margin-top:0">Step 2 · Import your Scholar history</h2>
+  <p class="muted">Imports all Scholar alerts without changing Gmail. This can take a while for a big backlog; you can start reviewing as papers come in.</p>
+  <button class="scan" id="initBtn" onclick="startInit()">IMPORT ALL SCHOLAR ALERTS</button>
+</div>
+<div class="panel" id="mainPanel">
+  <button class="scan" id="scan" onclick="startJob('scan')">◉ SCAN SCHOLAR EMAILS</button>
+  <p id="scanStatus" class="muted">Imports new Scholar alerts, including archived and read emails, without changing Gmail.</p>
+  <div class="numbers"><div><strong id="np">0</strong><small>New papers</small></div><div><strong id="nm">0</strong><small>Mentions</small></div><div><strong id="ne">0</strong><small>Emails</small></div><div><strong id="na">0</strong><small>Errors</small></div></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <p><button class="secondary" onclick="startJob('abstracts')" id="enrich">RETRIEVE FULL ABSTRACTS</button> <span id="abstractProgress" class="muted">Looks up arXiv and OpenAlex for papers still pending.</span></p>
+  <p id="autoInfo" class="muted"></p>
+</div>
+<div class="toolbar"><div><select id="filter" onchange="changeFilter()"><option value="unreviewed">Unreviewed</option><option value="interested">Interested</option><option value="maybe">Maybe</option><option value="rejected">Not interested</option><option value="all">All papers</option></select>
+  <select id="sort" onchange="changeFilter()"><option value="behind" selected>Most days behind first</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="mentions">Most mentions</option></select></div>
+  <button class="secondary" onclick="loadData()">Refresh papers</button><span id="saved" class="good">All saved</span></div>
+<div class="paper" id="paper">Loading papers...</div>
+</div><script>
+let all=[],visible=[],history=[],pos=-1,expanded=false,loading=false,jobRunning=false,reloadWanted=false;
+let saveQueue=[],saveBusy=false,failed=[],mentionsCache={},requestId=0,initDone=true;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function safeUrl(s){try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:'';}catch(e){return '';}}
+function day(s){return String(s||'').slice(0,10);}
+async function api(path,body){
+  const opt=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Scholar':'1'},body:JSON.stringify(body)};
+  const r=await fetch(path,opt);let data={};try{data=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(data.error||('HTTP '+r.status));return data;}
+function current(){return all.find(p=>p.key===history[pos])||null;}
+function filtered(){
+  const f=$('filter').value,s=$('sort').value;
+  visible=all.filter(p=>f==='all'||(f==='unreviewed'&&!p.status)||(f==='interested'&&p.status==='Interested')||(f==='maybe'&&p.status==='Maybe')||(f==='rejected'&&p.status==='Not interested'));
+  const cmp={behind:(a,b)=>(a.arrived||'').localeCompare(b.arrived||'')||a.key-b.key,newest:(a,b)=>b.lastSeen.localeCompare(a.lastSeen)||b.key-a.key,oldest:(a,b)=>a.firstSeen.localeCompare(b.firstSeen)||a.key-b.key,mentions:(a,b)=>b.mentions-a.mentions||b.lastSeen.localeCompare(a.lastSeen)}[s];
+  visible.sort(cmp);}
+// Days since this paper arrived in your list (first alert email, or import day for followed researchers).
+function daysBehind(p){if(!p.arrived)return null;const d0=new Date(p.arrived.slice(0,10)+'T00:00:00'),n=new Date();
+  return Math.max(0,Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-d0)/86400000));}
+function daysBehindText(p){const d=daysBehind(p);return d===null?'':d===0?'⏳ arrived today':'⏳ '+d+' day'+(d===1?'':'s')+' behind';}
+function stats(){$('stats').textContent=all.filter(p=>p.status).length+' reviewed / '+all.length+' total';
+  // How far behind: age of the oldest paper not reviewed yet (when its first alert arrived).
+  const open=all.filter(p=>!p.status&&p.arrived).map(p=>p.arrived).sort(),el=$('behind');
+  if(!all.length){el.textContent='';return;}
+  if(!open.length){el.className='behind ok';el.textContent='✓ All caught up';return;}
+  const d0=new Date(open[0].slice(0,10)+'T00:00:00'),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const days=Math.max(0,Math.round((today-d0)/86400000));
+  el.className='behind';el.title='Your oldest unreviewed paper arrived in your list on '+open[0].slice(0,10);
+  el.textContent=days===0?'⏳ Only today\'s papers left':'⏳ '+days+' day'+(days===1?'':'s')+' behind · oldest unreviewed from '+d0.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
+async function loadData(preserve=false){
+  if(loading)return;if(saveBusy||saveQueue.length||failed.length){reloadWanted=true;return;}
+  loading=true;const old=preserve?current()?.key:null;if(!preserve)$('paper').textContent='Loading papers...';
+  try{const r=await api('/api/papers');all=r.papers||[];initDone=r.initDone;mentionsCache={};}
+  catch(e){loading=false;$('paper').textContent='Load failed: '+e.message;return;}
+  loading=false;filtered();
+  if(old&&all.some(p=>p.key===old)){render();return;}
+  history=[];pos=-1;if(visible.length)visit(visible[0]);else render();}
+function changeFilter(){filtered();history=[];pos=-1;if(visible.length)visit(visible[0]);else render();}
+function visit(p){if(!p)return;history=history.slice(0,pos+1);history.push(p.key);pos=history.length-1;render();}
+function render(){
+  stats();const p=current(),req=++requestId;
+  if(!p){$('paper').innerHTML=all.length?'<h3>No papers in this category.</h3>':`<h3>No papers yet.</h3><p class="muted">${initDone?'Press Scan to import your Scholar alerts.':'Follow the steps above to connect Gmail and import your alerts.'}</p>`;return;}
+  const i=visible.findIndex(x=>x.key===p.key),url=safeUrl(p.url)||safeUrl(p.scholarUrl);  // Scholar's redirect only if no direct link
+  // On the Unreviewed list every decision removes the paper, so "Paper 1 of N" never moves; show progress instead.
+  const n=x=>x.toLocaleString(),done=all.filter(x=>x.status).length;
+  const where=$('filter').value==='unreviewed'
+    ?(i>=0?n(visible.length)+' left to review':'Already reviewed')+' · '+n(done)+' of '+n(all.length)+' done'
+    :(i>=0?'Paper '+n(i+1)+' of '+n(visible.length):'No longer in this list');
+  $('paper').innerHTML=`<div class="muted">${where} · <span class="behind">${daysBehindText(p)}</span> · ${p.mentions} mention${p.mentions==1?'':'s'} · first seen ${esc(day(p.firstSeen))}</div>
+  <div class="title">${esc(p.title)}</div>
+  <div class="muted">${esc(p.authors)}${p.publication?' · '+esc(p.publication):''}${p.year&&!p.publication.includes(p.year)?' · '+esc(p.year):''}</div>
+  <p class="links">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open paper (E)</a>`:''}</p>
+  <h3>Abstract</h3><div class="muted">${esc(p.abstractSource)} · ${esc(p.abstractStatus)}</div>
+  <div class="abstract">${esc(p.abstract||'No abstract available yet.')}</div>
+  <details id="details" ${expanded?'open':''} ontoggle="toggleMentions(event)"><summary>Google Scholar mentions (${p.mentions})</summary><div id="mentions">Loading mentions...</div></details>
+  ${whyHtml(p)}
+  <p>Current decision: <b>${esc(p.status||'Unreviewed')}</b> ${p.status?'<button class="link" onclick="decide(\'\')">reset to unreviewed</button>':''}</p>
+  <label>Priority <select id="priority"><option value="">None</option><option>High</option><option>Medium</option><option>Low</option></select></label>
+  <p>Notes</p><textarea id="notes" placeholder="Why is this paper relevant?"></textarea>
+  <div class="buttons"><button class="yes${p.status==='Interested'?' chosen':''}" onclick="decide('Interested')">1 · Interested</button><button class="maybe${p.status==='Maybe'?' chosen':''}" onclick="decide('Maybe')">2 · Maybe</button><button class="no${p.status==='Not interested'?' chosen':''}" onclick="decide('Not interested')">3 · Reject</button></div>
+  <div class="nav"><button class="secondary" onclick="previous()">← Previous (R)</button><button class="secondary" onclick="next()">Next (F) →</button></div>
+  <p class="muted">1 / 2 / 3 to decide · R back · F forward · E open paper · M to toggle mentions · Esc to leave the Notes box</p>`;
+  $('priority').value=p.priority||'';$('notes').value=p.notes||'';if(expanded)loadMentions(p,req);}
+// Why the paper is in the list: which followed researcher's alert (or search) brought it in. Names in violet.
+function reasonHtml(r){const who=`<span class="who">${esc(r.person)}</span>`;
+  if(r.kind==='cites')return `Cites ${who}`+(r.citedWork?`: <span class="cited">${esc(r.citedWork)}</span>`:'');
+  if(r.kind==='paper')return `New paper by <span class="who new">${esc(r.person)}</span>`;  // their own work: red, pulsing
+  if(r.kind==='related')return `Related to ${who}'s research`;
+  if(r.kind==='search')return `Matches your search “${esc(r.person)}”`;
+  return esc(r.subject||r.citedWork||'Scholar alert');}
+function whyHtml(p){const rs=p.reasons||[];
+  if(!rs.length)return `<p class="muted">Alert types: ${esc(p.alertTypes)}</p>${p.citedWorks?`<p>Cites: ${esc(p.citedWorks)}</p>`:''}`;
+  return `<div class="why"><h3>Why it's here</h3><ul>${[...rs].sort((a,b)=>(b.kind==='paper')-(a.kind==='paper')).map(r=>`<li>${reasonHtml(r)}</li>`).join('')}</ul></div>`;}
+function toggleMentions(e){if(!e.target.isConnected)return;expanded=e.target.open;if(expanded)loadMentions(current(),requestId);}
+async function loadMentions(p,req){
+  if(!p)return;
+  if(!Object.prototype.hasOwnProperty.call(mentionsCache,p.key)){
+    try{mentionsCache[p.key]=await api('/api/mentions?key='+encodeURIComponent(p.key));}
+    catch(e){if(req===requestId&&$('mentions'))$('mentions').textContent='Error: '+e.message;return;}}
+  showMentions(mentionsCache[p.key],req);}
+function showMentions(rows,req){if(req!==requestId||!$('mentions'))return;$('mentions').innerHTML=rows.length?rows.map(m=>`<div class="mention"><b>${esc(m.type)}</b><div>${esc(m.subject)}</div>${m.citedWork?`<div class="muted">Cites: ${esc(m.citedWork)}</div>`:''}<div class="muted">${esc(day(m.date))}</div></div>`).join(''):'No recorded mentions';}
+function previous(){if(pos>0){pos--;render();}}
+function next(){if(pos<history.length-1){pos++;render();return;}const p=current(),i=visible.findIndex(x=>x.key===p?.key);const candidate=i>=0?visible[i+1]:visible.find(x=>!history.includes(x.key));if(candidate)visit(candidate);}
+function saveStatus(){$('saved').className=failed.length?'error':saveBusy||saveQueue.length?'warn':'good';$('saved').textContent=failed.length?failed.length+' FAILED to save: '+failed.map(f=>f.title.slice(0,40)).join('; '):saveBusy||saveQueue.length?'Saving '+saveQueue.length+'...':'All saved';}
+function enqueue(data){saveQueue.push({data,attempts:0});saveStatus();pump();}
+async function pump(){
+  if(saveBusy||!saveQueue.length)return;saveBusy=true;saveStatus();const item=saveQueue[0];
+  try{await api('/api/decision',item.data);saveQueue.shift();}
+  catch(e){item.attempts++;if(item.attempts<4){saveBusy=false;setTimeout(pump,800*item.attempts);return;}failed.push({title:item.data.title,error:e.message});saveQueue.shift();}
+  saveBusy=false;saveStatus();
+  if(saveQueue.length)pump();else if(reloadWanted&&!failed.length){reloadWanted=false;loadData(true);}}
+function decide(status){
+  if(loading)return;const p=current();if(!p)return;
+  p.status=status;p.priority=$('priority').value;p.notes=$('notes').value;
+  enqueue({key:p.key,title:p.title,status,priority:p.priority,notes:p.notes});filtered();
+  if(!status){render();return;}
+  if(pos<history.length-1){pos++;render();return;}
+  const candidate=visible.find(x=>!history.includes(x.key));if(candidate)visit(candidate);else render();}
+let cfg={configured:true},lastJob=null;
+async function loadConfig(){
+  try{cfg=await api('/api/config');}catch(e){return;}
+  $('setup').hidden=cfg.configured;$('initPanel').hidden=!cfg.configured||initDone;$('mainPanel').hidden=!cfg.configured||!initDone;
+
+  $('autoInfo').textContent=cfg.auto?'Checks Gmail automatically every day at '+cfg.dailyTime+' (or as soon as the computer is on after that) while the reviewer is running.':'';}
+function startInit(){startJob('init');}
+function setButtons(){$('scan').disabled=jobRunning;$('enrich').disabled=jobRunning;$('scan').textContent=jobRunning&&['scan','init'].includes(lastJob)?'SCANNING...':'◉ SCAN SCHOLAR EMAILS';}
+function showJob(s){
+  const p=s.progress||{};const phase=p.phase||s.name;lastJob=phase;
+  if(phase==='follows'||phase==='follows-done'){$('scanStatus').className=s.error?'error':'muted';$('scanStatus').textContent=s.error?'Import from followed researchers stopped: '+s.error:s.running&&phase==='follows'?'Importing from followed researchers: '+(p.done||0)+' of '+(p.total||0)+' researchers, '+(p.papers||0)+' new papers...':'Followed researchers: '+(p.papers||0)+' new papers.'+(p.stopped?' Stopped early: '+p.stopped:'');}
+  if(phase==='init'){$('scanStatus').className='muted';$('scanStatus').textContent=s.error?'':'Importing Scholar alerts...';}
+  if(phase==='done'){
+    $('np').textContent=p.papers||0;$('nm').textContent=p.mentions||0;$('ne').textContent=p.emails||0;$('na').textContent=p.errors||0;$('bar').style.width='100%';
+    $('scanStatus').className='muted';$('scanStatus').textContent='Done. '+(p.emails||0)+' emails imported'+(p.errors?', '+p.errors+' failed and will be retried':'')+'.';
+    const a=p.abstracts||{};$('abstractProgress').className='muted';$('abstractProgress').textContent=(a.completed||0)+' abstracts retrieved, '+(a.unavailable||0)+' not available.'+(a.stopped?' Stopped early: '+a.stopped+'. The rest will be fetched on the next run.':'');}
+  if(s.error&&(phase==='init'||phase==='done')){$('scanStatus').className='error';$('scanStatus').textContent='Stopped: '+s.error;}
+  if(phase==='scan'){
+    $('np').textContent=p.papers||0;$('nm').textContent=p.mentions||0;$('ne').textContent=p.emails||0;$('na').textContent=p.errors||0;
+    $('bar').style.width=s.error&&!p.total?'0%':(p.total?Math.round(100*(p.done||0)/p.total):(s.running?5:100))+'%';
+    $('scanStatus').className=s.error?'error':'muted';
+    $('scanStatus').textContent=s.error?'Scan stopped: '+s.error+(s.error.includes('Gmail login expired')?'':' — press Scan to continue.'):s.running?(p.total!==undefined?'Processing email '+(p.done||0)+' of '+p.total+'...':'Connecting to Gmail...'):(p.total?'Done. '+p.emails+' emails imported'+(p.errors?', '+p.errors+' failed and will be retried (see the errors table)':'')+'.':'No new Scholar emails.');}
+  if(phase==='abstracts'){
+    $('abstractProgress').className=s.error?'error':'muted';
+    $('abstractProgress').textContent=s.error?'Stopped: '+s.error:(s.running?'Retrieving '+(p.done||0)+' of '+(p.total??'?')+'... ':'Done. ')+(p.completed||0)+' retrieved, '+(p.unavailable||0)+' not available'+(p.errors?', '+p.errors+' to retry later':'')+'.'+(p.stopped?' Stopped early: '+p.stopped+'. The remaining '+((p.total||0)-(p.done||0))+' will be fetched on the next run.':'');}}
+async function startJob(name){
+  if(jobRunning)return;
+  try{await api('/api/jobs/'+name,{});}catch(e){showJob({name,error:e.message,progress:{}});return;}
+  jobRunning=true;lastJob=name;setButtons();poll();}
+async function poll(){
+  let s;try{s=await api('/api/jobs');}catch(e){setTimeout(poll,2000);return;}
+  if(s.name)showJob(s);
+  if(s.running){jobRunning=true;setButtons();setTimeout(poll,1000);}
+  else{const was=jobRunning;jobRunning=false;setButtons();if(was)loadData(true).then(loadConfig);}}
+// E (or O): open the paper in a new tab; Google's redirect link only when there is no direct one.
+function openLink(field){const p=current();if(!p)return;const u=safeUrl(p[field])||safeUrl(p.scholarUrl);if(u)window.open(u,'_blank','noopener,noreferrer');}
+// After picking from a dropdown (priority, filter, sort) give the keyboard back to the shortcuts.
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.blur();});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Escape'&&['INPUT','TEXTAREA','SELECT'].includes(t.tagName)){t.blur();return;}if(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat)return;const f={'1':()=>decide('Interested'),'2':()=>decide('Maybe'),'3':()=>decide('Not interested'),'ArrowLeft':previous,'ArrowRight':next,'m':()=>{const d=$('details');if(d)d.open=!d.open;},'o':()=>openLink('url')};const code={KeyR:'ArrowLeft',KeyF:'ArrowRight',KeyM:'m',KeyO:'o',KeyE:'o',Numpad1:'1',Numpad2:'2',Numpad3:'3',Digit1:'1',Digit2:'2',Digit3:'3'}[e.code];const fn=f[code||e.key];if(fn){e.preventDefault();fn();}});
+window.addEventListener('beforeunload',e=>{if(saveBusy||saveQueue.length||failed.length){e.preventDefault();e.returnValue='';}});
+loadData().then(loadConfig);poll();setInterval(()=>{if(!jobRunning)poll();},60000);
+</script></body></html>

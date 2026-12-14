@@ -1,0 +1,11 @@
+# Allow-list: only the program files are tracked. Everything else in this folder
+# (database, config.ini with passwords/keys, Google sign-in files, logs, backups, exports) stays local.
+/*
+!/.gitignore
+!/README.md
+!/scholar.py
+!/reviewer.html
+!/settings.html
+!/config.example.ini
+!/launch.sh
+!/install.sh
