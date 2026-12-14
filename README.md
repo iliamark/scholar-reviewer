@@ -125,15 +125,18 @@ On macOS, just run `python3 scholar.py review` when you want to use it.
 ## Reviewing papers
 
 Each paper shows its title, authors, abstract, and **Why it's here**: which alert or followed researcher brought it in.
-Names are in violet; a researcher's **own new paper** shows their name in **pulsing red** and is listed first.
+Names are in violet; a researcher's **own new paper** shows their name in **pulsing red**, both there and in the author line.
 
 | Key | Action |
 |---|---|
 | **1** / **2** / **3** | Interested / Maybe / Reject (and go to the next paper) |
 | **R** / **F** (or ← / →) | Back / forward |
 | **E** (or O) | Open the paper in a new tab |
+| **A** | Show the whole abstract / back to the short box (drag the box's corner to change its size) |
 | **M** | Show / hide the Scholar emails that mentioned it |
 | **Esc** | Leave the Notes box (so the keys work again) |
+
+These are the defaults: change them, or add more keys per action, under **⚙ Settings → Keyboard shortcuts**.
 
 Pick a Priority and write Notes *before* pressing 1/2/3. Use the dropdowns at the top to see Interested, Maybe,
 Not interested or all papers. Going back to a paper you already decided shows your decision as a glowing button.

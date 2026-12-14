@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><base target="_blank"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scholar Research Reviewer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:20px;background:#111827;color:#f3f4f6;font:15px Arial,sans-serif}.wrap{max-width:880px;margin:auto}h1{font-size:25px}.panel,.paper{border:1px solid #374151;border-radius:14px;padding:20px;margin:16px 0;background:#1f2937}.scan{width:100%;background:#b91c1c;color:white;border:0;font-size:18px;font-weight:bold;padding:20px;border-radius:12px;cursor:pointer}.scan:disabled,.secondary:disabled{opacity:.5;cursor:default}.secondary{background:#374151;color:white;border:1px solid #4b5563;padding:10px;border-radius:8px;cursor:pointer}.link{background:none;border:0;color:#9ca3af;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}.toolbar,.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.muted{color:#9ca3af;font-size:13px}.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.numbers>div{text-align:center;background:#111827;border-radius:8px;padding:12px}.numbers strong{font-size:25px;display:block}select,textarea{background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px}textarea{width:100%;min-height:85px;font:inherit}.title{font-size:24px;font-weight:bold;line-height:1.4;margin:15px 0}.abstract{white-space:pre-wrap;line-height:1.7;padding:18px;background:#111827;border-radius:8px;margin:15px 0}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.buttons button{border:0;border-radius:8px;padding:14px;font-weight:bold;cursor:pointer}.yes{background:#166534;color:white}.maybe{background:#a16207;color:white}.no{background:#991b1b;color:white}.buttons button.chosen{outline:3px solid #f9fafb;outline-offset:2px}.yes.chosen{box-shadow:0 0 22px 6px #22c55e}.maybe.chosen{box-shadow:0 0 22px 6px #facc15}.no.chosen{box-shadow:0 0 22px 6px #ef4444}.buttons button.chosen::after{content:' ✓'}a{color:#93c5fd}.mention{border-bottom:1px solid #374151;padding:10px 0}.warn{color:#fbbf24}.error{color:#fca5a5}.good{color:#86efac}.progress{height:8px;background:#374151;border-radius:8px;overflow:hidden}.bar{height:100%;background:#ef4444;width:0;transition:width .2s}.links{display:flex;gap:10px;flex-wrap:wrap}.links a{display:inline-block;background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;text-decoration:none}.links a:hover{background:#111827}.why{margin:14px 0}.why h3{margin:0 0 6px}.why ul{margin:0;padding-left:20px;line-height:1.6}.who{color:#c4b5fd;font-weight:bold}.who.new{color:#f87171;animation:newpulse 1.6s ease-in-out infinite}@keyframes newpulse{0%,100%{opacity:1;text-shadow:0 0 6px rgba(239,68,68,.75)}50%{opacity:.55;text-shadow:none}}@media(prefers-reduced-motion:reduce){.who.new{animation:none;text-shadow:0 0 6px rgba(239,68,68,.75)}}.cited{font-style:italic}.behind{font-size:13px;color:#fbbf24}.behind.ok{color:#86efac}.settings-btn{background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;color:#f3f4f6;text-decoration:none}.settings-btn:hover{background:#374151}.form{display:flex;gap:10px;flex-wrap:wrap}.form input{flex:1;min-width:200px;background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px;font:inherit}body{padding-bottom:110px}.decidebar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px;background:rgba(17,24,39,.96);border-top:1px solid #374151;z-index:10}.decidebar[hidden]{display:none}.decidebar .buttons{max-width:880px;margin:0 auto}@media(max-width:600px){.numbers{grid-template-columns:repeat(2,1fr)}}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#111827;color:#f3f4f6;font:15px Arial,sans-serif}.wrap{max-width:880px;margin:auto}h1{font-size:25px}.panel,.paper{border:1px solid #374151;border-radius:14px;padding:20px;margin:16px 0;background:#1f2937}.scan{width:100%;background:#b91c1c;color:white;border:0;font-size:18px;font-weight:bold;padding:20px;border-radius:12px;cursor:pointer}.scan:disabled,.secondary:disabled{opacity:.5;cursor:default}.secondary{background:#374151;color:white;border:1px solid #4b5563;padding:10px;border-radius:8px;cursor:pointer}.link{background:none;border:0;color:#9ca3af;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}.toolbar,.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.muted{color:#9ca3af;font-size:13px}.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.numbers>div{text-align:center;background:#111827;border-radius:8px;padding:12px}.numbers strong{font-size:25px;display:block}select,textarea{background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px}textarea{width:100%;min-height:85px;font:inherit}.title{font-size:24px;font-weight:bold;line-height:1.4;margin:15px 0}.abstract{white-space:pre-wrap;line-height:1.7;padding:18px;background:#111827;border-radius:8px;margin:15px 0}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.buttons button{border:0;border-radius:8px;padding:14px;font-weight:bold;cursor:pointer}.yes{background:#166534;color:white}.maybe{background:#a16207;color:white}.no{background:#991b1b;color:white}.buttons button.chosen{outline:3px solid #f9fafb;outline-offset:2px}.yes.chosen{box-shadow:0 0 22px 6px #22c55e}.maybe.chosen{box-shadow:0 0 22px 6px #facc15}.no.chosen{box-shadow:0 0 22px 6px #ef4444}.buttons button.chosen::after{content:' ✓'}a{color:#93c5fd}.mention{border-bottom:1px solid #374151;padding:10px 0}.warn{color:#fbbf24}.error{color:#fca5a5}.good{color:#86efac}.progress{height:8px;background:#374151;border-radius:8px;overflow:hidden}.bar{height:100%;background:#ef4444;width:0;transition:width .2s}.links{display:flex;gap:10px;flex-wrap:wrap}.links a{display:inline-block;background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;text-decoration:none}.links a:hover{background:#111827}.why{margin:14px 0}.why h3{margin:0 0 6px}.why ul{margin:0;padding-left:20px;line-height:1.6}.who{color:#c4b5fd;font-weight:bold}.who.new{color:#f87171;animation:newpulse 1.6s ease-in-out infinite}@keyframes newpulse{0%,100%{opacity:1;text-shadow:0 0 6px rgba(239,68,68,.75)}50%{opacity:.55;text-shadow:none}}@media(prefers-reduced-motion:reduce){.who.new{animation:none;text-shadow:0 0 6px rgba(239,68,68,.75)}}.cited{font-style:italic}.behind{font-size:13px;color:#fbbf24}.behind.ok{color:#86efac}.settings-btn{background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;color:#f3f4f6;text-decoration:none}.settings-btn:hover{background:#374151}.form{display:flex;gap:10px;flex-wrap:wrap}.form input{flex:1;min-width:200px;background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px;font:inherit}.title{min-height:2.8em}.byline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;line-height:1.3}.abstract{height:calc(4 * 1.7em + 36px);min-height:calc(1.7em + 36px);overflow:hidden;resize:vertical;margin-bottom:4px}.abstract.open{height:auto!important;resize:none}.more{height:22px;margin-bottom:10px}.why{min-height:5.2em}.why ul{min-height:3.2em}@media(max-width:600px){.numbers{grid-template-columns:repeat(2,1fr)}.buttons{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
 <div class="toolbar"><h1>Scholar Research Reviewer</h1><span class="toolbar"><span id="behind" class="behind"></span><span id="stats" class="muted">Loading...</span><a class="settings-btn" href="/settings" title="Choose researchers to follow">⚙ Settings</a></span></div>
 <div class="panel" id="setup" hidden>
@@ -26,9 +26,7 @@
   <select id="sort" onchange="changeFilter()"><option value="behind" selected>Most days behind first</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="mentions">Most mentions</option></select></div>
   <button class="secondary" onclick="loadData()">Refresh papers</button><span id="saved" class="good">All saved</span></div>
 <div class="paper" id="paper">Loading papers...</div>
-</div>
-<div class="decidebar" id="decideBar" hidden><div class="buttons"><button id="btnYes" class="yes" onclick="decide('Interested')">1 · Interested</button><button id="btnMaybe" class="maybe" onclick="decide('Maybe')">2 · Maybe</button><button id="btnNo" class="no" onclick="decide('Not interested')">3 · Reject</button></div></div>
-<script>
+</div><script>
 let all=[],visible=[],history=[],pos=-1,expanded=false,loading=false,jobRunning=false,reloadWanted=false;
 let saveQueue=[],saveBusy=false,failed=[],mentionsCache={},requestId=0,initDone=true;
 const $=id=>document.getElementById(id);
@@ -70,8 +68,6 @@ function changeFilter(){filtered();history=[];pos=-1;if(visible.length)visit(vis
 function visit(p){if(!p)return;history=history.slice(0,pos+1);history.push(p.key);pos=history.length-1;render();}
 function render(){
   stats();const p=current(),req=++requestId;
-  $('decideBar').hidden=!p;
-  if(p)for(const [id,st] of [['btnYes','Interested'],['btnMaybe','Maybe'],['btnNo','Not interested']])$(id).classList.toggle('chosen',p.status===st);
   if(!p){$('paper').innerHTML=all.length?'<h3>No papers in this category.</h3>':`<h3>No papers yet.</h3><p class="muted">${initDone?'Press Scan to import your Scholar alerts.':'Follow the steps above to connect Gmail and import your alerts.'}</p>`;return;}
   const i=visible.findIndex(x=>x.key===p.key),url=safeUrl(p.url)||safeUrl(p.scholarUrl);  // Scholar's redirect only if no direct link
   // On the Unreviewed list every decision removes the paper, so "Paper 1 of N" never moves; show progress instead.
@@ -81,17 +77,20 @@ function render(){
     :(i>=0?'Paper '+n(i+1)+' of '+n(visible.length):'No longer in this list');
   $('paper').innerHTML=`<div class="muted">${where} · <span class="behind">${daysBehindText(p)}</span> · ${p.mentions} mention${p.mentions==1?'':'s'} · first seen ${esc(day(p.firstSeen))}</div>
   <div class="title">${esc(p.title)}</div>
-  <div class="muted">${esc(p.authors)}${p.publication?' · '+esc(p.publication):''}${p.year&&!p.publication.includes(p.year)?' · '+esc(p.year):''}</div>
-  <p class="links">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open paper (E)</a>`:''}</p>
+  <div class="muted byline" title="${esc(p.authors)}">${authorsHtml(p)}${p.publication?' · '+esc(p.publication):''}${p.year&&!p.publication.includes(p.year)?' · '+esc(p.year):''}</div>
+  <p class="links">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open paper${kh('open')}</a>`:'<a style="visibility:hidden">Open paper</a>'}</p>
   <h3>Abstract</h3><div class="muted">${esc(p.abstractSource)} · ${esc(p.abstractStatus)}</div>
-  <div class="abstract">${esc(p.abstract||'No abstract available yet.')}</div>
+  <div class="abstract" id="abstract">${esc(p.abstract||'No abstract available yet.')}</div>
+  <div class="more"><button class="link" id="moreBtn" onclick="toggleAbstract()">Show more ▾</button></div>
   <details id="details" ${expanded?'open':''} ontoggle="toggleMentions(event)"><summary>Google Scholar mentions (${p.mentions})</summary><div id="mentions">Loading mentions...</div></details>
   ${whyHtml(p)}
   <p>Current decision: <b>${esc(p.status||'Unreviewed')}</b> ${p.status?'<button class="link" onclick="decide(\'\')">reset to unreviewed</button>':''}</p>
   <label>Priority <select id="priority"><option value="">None</option><option>High</option><option>Medium</option><option>Low</option></select></label>
   <p>Notes</p><textarea id="notes" placeholder="Why is this paper relevant?"></textarea>
-  <div class="nav"><button class="secondary" onclick="previous()">← Previous (R)</button><button class="secondary" onclick="next()">Next (F) →</button></div>
-  <p class="muted">1 / 2 / 3 to decide · R back · F forward · E open paper · M to toggle mentions · Esc to leave the Notes box</p>`;
+  <div class="buttons"><button class="yes${p.status==='Interested'?' chosen':''}" onclick="decide('Interested')">${kp('interested')}Interested</button><button class="maybe${p.status==='Maybe'?' chosen':''}" onclick="decide('Maybe')">${kp('maybe')}Maybe</button><button class="no${p.status==='Not interested'?' chosen':''}" onclick="decide('Not interested')">${kp('reject')}Reject</button></div>
+  <div class="nav"><button class="secondary" onclick="previous()">← Previous${kh('back')}</button><button class="secondary" onclick="next()">Next${kh('forward')} →</button></div>
+  <p class="muted">${keyHelp()} · Esc to leave the Notes box · <a href="/settings">change keys</a></p>`;
+  setupAbstract();
   $('priority').value=p.priority||'';$('notes').value=p.notes||'';if(expanded)loadMentions(p,req);}
 // Why the paper is in the list: which followed researcher's alert (or search) brought it in. Names in violet.
 function reasonHtml(r){const who=`<span class="who">${esc(r.person)}</span>`;
@@ -100,9 +99,31 @@ function reasonHtml(r){const who=`<span class="who">${esc(r.person)}</span>`;
   if(r.kind==='related')return `Related to ${who}'s research`;
   if(r.kind==='search')return `Matches your search “${esc(r.person)}”`;
   return esc(r.subject||r.citedWork||'Scholar alert');}
+// Author line: a followed researcher's own new paper shows their name in pulsing red here too (same as under "Why it's here").
+// Scholar writes "L Quezada", OpenAlex "Luis Quezada": match on surname plus first initial.
+function nameParts(n){const w=String(n||'').replace(/\(.*?\)/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s-]/g,' ').split(/\s+/).filter(Boolean);return w.length?{last:w[w.length-1],first:w[0][0]}:null;}
+function authorsHtml(p){const people=(p.reasons||[]).filter(r=>r.kind==='paper').map(r=>nameParts(r.person)).filter(Boolean);
+  if(!people.length)return esc(p.authors);
+  const found=new Set();
+  const html=String(p.authors||'').split(/(,\s*)/).map(part=>{const a=nameParts(part),q=a&&a.last.length>1&&people.find(q=>q.last===a.last&&q.first===a.first);
+    if(q){found.add(q);return `<span class="who new">${esc(part)}</span>`;}return esc(part);}).join('');
+  // Scholar cuts long author lists ("…"): add the followed researcher's name at the end so it still shows.
+  const missing=(p.reasons||[]).filter(r=>r.kind==='paper'&&!found.has(people.find(q=>{const n=nameParts(r.person);return n&&q.last===n.last&&q.first===n.first;})));
+  return html+missing.map(r=>`, <span class="who new">${esc(r.person.replace(/\s*\(.*?\)/g,''))}</span>`).join('');}
 function whyHtml(p){const rs=p.reasons||[];
-  if(!rs.length)return `<p class="muted">Alert types: ${esc(p.alertTypes)}</p>${p.citedWorks?`<p>Cites: ${esc(p.citedWorks)}</p>`:''}`;
+  if(!rs.length)return `<div class="why"><p class="muted">Alert types: ${esc(p.alertTypes)}</p>${p.citedWorks?`<p>Cites: ${esc(p.citedWorks)}</p>`:''}</div>`;
   return `<div class="why"><h3>Why it's here</h3><ul>${[...rs].sort((a,b)=>(b.kind==='paper')-(a.kind==='paper')).map(r=>`<li>${reasonHtml(r)}</li>`).join('')}</ul></div>`;}
+// The abstract box has a fixed height so the buttons below stay put between papers; long abstracts open on request.
+// The closed height is the same for every paper; drag the box's bottom-right corner to change it (remembered in this browser).
+function savedAbstractHeight(){try{return localStorage.getItem('abstractHeight')||'';}catch(e){return '';}}
+let abstractObserver=null;
+function setupAbstract(){const ab=$('abstract');if(!ab)return;ab.style.height=savedAbstractHeight();updateMore();
+  abstractObserver?.disconnect();abstractObserver=new ResizeObserver(()=>{if(!ab.isConnected||ab.classList.contains('open'))return;
+    if(ab.style.height&&ab.style.height!==savedAbstractHeight()){try{localStorage.setItem('abstractHeight',ab.style.height);}catch(e){}}updateMore();});
+  abstractObserver.observe(ab);}
+function updateMore(){const ab=$('abstract'),b=$('moreBtn');if(!ab||!b)return;const open=ab.classList.contains('open');
+  b.style.visibility=open||ab.scrollHeight>ab.clientHeight+2?'visible':'hidden';b.textContent=open?'Show less'+kh('abstract')+' ▴':'Show more'+kh('abstract')+' ▾';}
+function toggleAbstract(){const ab=$('abstract');if(!ab)return;ab.classList.toggle('open');updateMore();}
 function toggleMentions(e){if(!e.target.isConnected)return;expanded=e.target.open;if(expanded)loadMentions(current(),requestId);}
 async function loadMentions(p,req){
   if(!p)return;
@@ -166,7 +187,23 @@ async function poll(){
 function openLink(field){const p=current();if(!p)return;const u=safeUrl(p[field])||safeUrl(p.scholarUrl);if(u)window.open(u,'_blank','noopener,noreferrer');}
 // After picking from a dropdown (priority, filter, sort) give the keyboard back to the shortcuts.
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.blur();});
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Escape'&&['INPUT','TEXTAREA','SELECT'].includes(t.tagName)){t.blur();return;}if(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat)return;const f={'1':()=>decide('Interested'),'2':()=>decide('Maybe'),'3':()=>decide('Not interested'),'ArrowLeft':previous,'ArrowRight':next,'m':()=>{const d=$('details');if(d)d.open=!d.open;},'o':()=>openLink('url')};const code={KeyR:'ArrowLeft',KeyF:'ArrowRight',KeyM:'m',KeyO:'o',KeyE:'o',Numpad1:'1',Numpad2:'2',Numpad3:'3',Digit1:'1',Digit2:'2',Digit3:'3'}[e.code];const fn=f[code||e.key];if(fn){e.preventDefault();fn();}});
+// Keyboard shortcuts: set on the Settings page (stored in scholar.db). Keys are physical keys (e.code), so any keyboard language works.
+let keys={interested:['Digit1','Numpad1'],maybe:['Digit2','Numpad2'],reject:['Digit3','Numpad3'],back:['KeyR','ArrowLeft'],forward:['KeyF','ArrowRight'],open:['KeyE','KeyO'],abstract:['KeyA'],mentions:['KeyM']};
+const keyActions={interested:()=>decide('Interested'),maybe:()=>decide('Maybe'),reject:()=>decide('Not interested'),back:previous,forward:next,
+  open:()=>openLink('url'),abstract:toggleAbstract,mentions:()=>{const d=$('details');if(d)d.open=!d.open;}};
+function keyLabel(c){const m={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',PageUp:'Page Up',PageDown:'Page Down',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'};
+  return m[c]||c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad(\d)$/,'Num $1');}
+const firstKey=a=>(keys[a]||[]).map(keyLabel).find(l=>!/^Num /.test(l))||(keys[a]||[]).map(keyLabel)[0]||'';
+const kh=a=>firstKey(a)?' ('+firstKey(a)+')':'';            // " (E)" after a button name
+const kp=a=>firstKey(a)?firstKey(a)+' · ':'';               // "1 · " before a decision button name
+function keyHelp(){const names={interested:'Interested',maybe:'Maybe',reject:'Reject',back:'back',forward:'forward',open:'open paper',abstract:'full abstract',mentions:'mentions'};
+  return Object.keys(names).filter(a=>(keys[a]||[]).length).map(a=>keys[a].map(keyLabel).join(' / ')+' '+names[a]).join(' · ');}
+async function loadKeys(){try{const r=await api('/api/shortcuts'),k={};r.actions.forEach(a=>k[a.id]=a.keys);
+  if(JSON.stringify(k)!==JSON.stringify(keys)){keys=k;if(current()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render();}}catch(e){}}
+window.addEventListener('focus',loadKeys);  // pick up changes made on the Settings page
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Escape'&&['INPUT','TEXTAREA','SELECT'].includes(t.tagName)){t.blur();return;}
+  if(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat)return;
+  const a=Object.keys(keys).find(a=>keys[a].includes(e.code));if(a&&keyActions[a]){e.preventDefault();keyActions[a]();}});
 window.addEventListener('beforeunload',e=>{if(saveBusy||saveQueue.length||failed.length){e.preventDefault();e.returnValue='';}});
-loadData().then(loadConfig);poll();setInterval(()=>{if(!jobRunning)poll();},60000);
+loadKeys().then(loadData).then(loadConfig);poll();setInterval(()=>{if(!jobRunning)poll();},60000);
 </script></body></html>

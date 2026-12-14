@@ -20,6 +20,10 @@ input[type=text]{flex:1;min-width:200px}input[type=date]{color-scheme:dark}
 .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .result{border-top:1px solid #374151;padding:10px 0;display:flex;gap:12px;justify-content:space-between;align-items:center}
 .result:first-child{border-top:0}
+.keys{width:100%;border-collapse:collapse}.keys td{border-top:1px solid #374151;padding:9px 6px;vertical-align:middle}.keys tr:first-child td{border-top:0}
+.keys td:first-child{width:38%}.chip{display:inline-flex;align-items:center;gap:4px;background:#111827;border:1px solid #4b5563;border-radius:6px;padding:4px 4px 4px 10px;margin:2px 6px 2px 0;font-weight:bold;min-width:34px}
+.chip button{background:none;border:0;color:#9ca3af;cursor:pointer;font-size:15px;padding:0 5px;line-height:1}.chip button:hover{color:#fca5a5}
+.addkey{font-size:13px;padding:5px 10px}.addkey.listening{border-color:#fbbf24;color:#fbbf24}
 </style></head><body><div class="wrap">
 <div class="toolbar"><h1>Settings</h1><a class="btn" href="/">← Back to papers</a></div>
 
@@ -47,6 +51,13 @@ input[type=text]{flex:1;min-width:200px}input[type=date]{color-scheme:dark}
 </div>
 
 <div class="panel">
+  <h2>Keyboard shortcuts</h2>
+  <p class="muted">Keys for the papers page. Each action can have several keys: click <b>+ Add key</b> and press the key (Esc cancels); × removes one. Keys are matched by their place on the keyboard, so they work the same with any keyboard language. Changes are saved right away and the papers page picks them up when you switch back to it.</p>
+  <table class="keys" id="keys"><tr><td class="muted">Loading...</td></tr></table>
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="resetKeys()">Reset to defaults</button><span id="keyStatus" class="muted"></span></div>
+</div>
+
+<div class="panel">
   <h2>Google Scholar alert emails</h2>
   <p class="muted">Which Scholar alerts you receive is set in Google Scholar itself:
   <a href="https://scholar.google.com/scholar_alerts?view_op=list_alerts" target="_blank" rel="noopener noreferrer">manage your Scholar alerts</a>. The <b>Scan Scholar emails</b> button on the main page imports whatever they send.</p>
@@ -61,6 +72,27 @@ async function api(path,body){
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;}
 const defaultSince=(new Date().getFullYear()-1)+'-01-01';
 let follows=[],results=[];
+// ---- Keyboard shortcuts ----
+let shortcuts=[],listening=null;
+function keyLabel(c){const m={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backspace:'Backspace',Delete:'Delete',Home:'Home',End:'End',PageUp:'Page Up',PageDown:'Page Down',Insert:'Insert',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'};
+  return m[c]||c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad(\d)$/,'Num $1');}
+async function loadKeys(){try{shortcuts=(await api('/api/shortcuts')).actions;renderKeys();}catch(e){$('keys').innerHTML=`<tr><td class="error">Could not load shortcuts: ${esc(e.message)}</td></tr>`;}}
+function renderKeys(){$('keys').innerHTML=shortcuts.map((a,i)=>`<tr><td>${esc(a.label)}</td><td>${a.keys.map((k,j)=>`<span class="chip">${esc(keyLabel(k))}<button title="Remove ${esc(keyLabel(k))}" onclick="removeKey(${i},${j})">×</button></span>`).join('')||'<span class="muted">no key&nbsp;&nbsp;</span>'}
+  <button class="btn addkey${listening===i?' listening':''}" onclick="listenKey(${i})">${listening===i?'Press a key… (Esc cancels)':'+ Add key'}</button></td></tr>`).join('');}
+function listenKey(i){listening=listening===i?null:i;renderKeys();}
+async function saveKeys(note){const keys={};shortcuts.forEach(a=>keys[a.id]=a.keys);
+  try{shortcuts=(await api('/api/shortcuts',{keys})).actions;$('keyStatus').className='good';$('keyStatus').textContent='Saved. '+(note||'');}
+  catch(e){$('keyStatus').className='error';$('keyStatus').textContent='Not saved: '+e.message;await loadKeys();return;}renderKeys();}
+function removeKey(i,j){shortcuts[i].keys.splice(j,1);saveKeys();}
+async function resetKeys(){if(!confirm('Put all keyboard shortcuts back to the defaults?'))return;
+  try{shortcuts=(await api('/api/shortcuts',{reset:true})).actions;listening=null;renderKeys();$('keyStatus').className='good';$('keyStatus').textContent='Back to defaults.';}catch(e){$('keyStatus').className='error';$('keyStatus').textContent=e.message;}}
+document.addEventListener('keydown',e=>{if(listening===null)return;e.preventDefault();e.stopPropagation();const i=listening;
+  if(e.code==='Escape'){listening=null;renderKeys();return;}
+  if(['Tab','Enter','NumpadEnter','Space'].includes(e.code)||!e.code||/^(Shift|Control|Alt|Meta|OS|CapsLock)/.test(e.code)){$('keyStatus').className='warn';$('keyStatus').textContent=(e.code||'That key')+' can’t be used; press another key.';return;}
+  let note='';const other=shortcuts.findIndex(a=>a.keys.includes(e.code));
+  if(other===i){listening=null;renderKeys();$('keyStatus').className='muted';$('keyStatus').textContent=keyLabel(e.code)+' is already there.';return;}
+  if(other>=0){shortcuts[other].keys=shortcuts[other].keys.filter(k=>k!==e.code);note=keyLabel(e.code)+' was moved from “'+shortcuts[other].label+'”.';}
+  shortcuts[i].keys.push(e.code);listening=null;saveKeys(note);},true);
 
 async function load(){
   try{const d=await api('/api/follows');follows=d.follows;$('keyWarn').hidden=d.hasKey;render();}
@@ -131,5 +163,5 @@ async function poll(){
     if(s.error){el.className='error';el.textContent='Stopped: '+s.error;}
     else{el.className='good';el.textContent='Done: '+(p.fetched||0)+' papers checked, '+(p.papers||0)+' new in your list.'+(p.stopped?' Stopped early: '+p.stopped:'')+' Refresh the papers page to see them.';}
     load();}}
-load();poll();
+load();poll();loadKeys();
 </script></body></html>

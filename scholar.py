@@ -859,6 +859,60 @@ def clean_follow(data):
             'papers': 1 if data.get('papers') else 0, 'citations': 1 if data.get('citations') else 0, 'since': since}
 
 
+# Keyboard shortcuts for the review page, edited on the Settings page. Keys are KeyboardEvent.code values
+# (physical keys, so they work with any keyboard layout, e.g. Hebrew). Several keys per action.
+SHORTCUT_ACTIONS = [
+    ('interested', 'Interested', ['Digit1', 'Numpad1']),
+    ('maybe', 'Maybe', ['Digit2', 'Numpad2']),
+    ('reject', 'Reject', ['Digit3', 'Numpad3']),
+    ('back', 'Back (previous paper)', ['KeyR', 'ArrowLeft']),
+    ('forward', 'Forward (next paper)', ['KeyF', 'ArrowRight']),
+    ('open', 'Open the paper', ['KeyE', 'KeyO']),
+    ('abstract', 'Show / hide the full abstract', ['KeyA']),
+    ('mentions', 'Show / hide Scholar mentions', ['KeyM']),
+]
+KEY_CODE_RE = re.compile(r'^[A-Za-z][A-Za-z0-9]{0,24}$')
+RESERVED_KEYS = {'Escape', 'Tab', 'Enter', 'NumpadEnter', 'Space'}
+
+
+def get_shortcuts(conn):
+    row = conn.execute("SELECT value FROM meta WHERE key='shortcuts'").fetchone()
+    try:
+        saved = json.loads(row[0]) if row else {}
+    except ValueError:
+        saved = {}
+    return {'actions': [{'id': a, 'label': label, 'keys': saved.get(a, keys) if isinstance(saved.get(a, keys), list) else keys,
+                         'defaults': keys} for a, label, keys in SHORTCUT_ACTIONS]}
+
+
+def save_shortcuts(conn, data):
+    if data.get('reset'):
+        conn.execute("DELETE FROM meta WHERE key='shortcuts'")
+        conn.commit()
+        return get_shortcuts(conn)
+    keys = data.get('keys')
+    if not isinstance(keys, dict):
+        raise ValueError('keys must be an object')
+    clean, used = {}, {}
+    for a, label, _ in SHORTCUT_ACTIONS:
+        lst = keys.get(a, [])
+        if not isinstance(lst, list) or len(lst) > 8:
+            raise ValueError('Bad key list for ' + label)
+        out = []
+        for k in lst:
+            if not isinstance(k, str) or not KEY_CODE_RE.match(k) or k in RESERVED_KEYS:
+                raise ValueError('Key not allowed: %s' % k)
+            if k in used and used[k] != a:
+                raise ValueError('%s is used twice' % k)
+            if k not in out:
+                out.append(k)
+                used[k] = a
+        clean[a] = out
+    conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES('shortcuts', ?)", (json.dumps(clean),))
+    conn.commit()
+    return get_shortcuts(conn)
+
+
 def list_follows(conn):
     return [dict(r) for r in conn.execute('SELECT * FROM follows ORDER BY name COLLATE NOCASE')]
 
@@ -1247,6 +1301,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, {'follows': list_follows(conn), 'hasKey': bool(load_config().get('openalex_key'))})
                 finally:
                     conn.close()
+            if path == '/api/shortcuts':
+                conn = db()
+                try:
+                    return self._send(200, get_shortcuts(conn))
+                finally:
+                    conn.close()
             if path == '/api/authors':
                 return self._send(200, search_authors(load_config(), urllib.parse.parse_qs(qs).get('q', [''])[0]))
             if path == '/api/jobs':
@@ -1278,6 +1338,12 @@ class Handler(BaseHTTPRequestHandler):
                 conn = db()
                 try:
                     return self._send(200, (save_follow if self.path.endswith('save') else delete_follow)(conn, data))
+                finally:
+                    conn.close()
+            if self.path == '/api/shortcuts':
+                conn = db()
+                try:
+                    return self._send(200, save_shortcuts(conn, data))
                 finally:
                     conn.close()
             if self.path == '/api/follows/counts':
