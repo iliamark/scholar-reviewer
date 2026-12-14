@@ -171,3 +171,7 @@ Command-line versions of the buttons: `python3 scholar.py scan`, `follows`, `abs
 | `config.example.ini` | Settings template (copy to `config.ini`) |
 | `launch.sh`, `install.sh` | Start script and optional Linux auto-start installer |
 | `scholar.db` | Created on first run: your papers and decisions |
+
+## License
+
+MIT, see [LICENSE](LICENSE). Free to use, change and share.
