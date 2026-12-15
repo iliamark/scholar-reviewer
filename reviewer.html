@@ -93,7 +93,7 @@ function render(){
   setupAbstract();
   $('priority').value=p.priority||'';$('notes').value=p.notes||'';if(expanded)loadMentions(p,req);}
 // Why the paper is in the list: which followed researcher's alert (or search) brought it in. Names in violet.
-function reasonHtml(r){const who=`<span class="who">${esc(r.person)}</span>`;
+function reasonHtml(r,p){const who=`<span class="who${r.kind!=='search'&&isAuthor(p,r.person)?' new':''}">${esc(r.person)}</span>`;  // a co-author of this paper: red, pulsing
   if(r.kind==='cites')return `Cites ${who}`+(r.citedWork?`: <span class="cited">${esc(r.citedWork)}</span>`:'');
   if(r.kind==='paper')return `New paper by <span class="who new">${esc(r.person)}</span>`;  // their own work: red, pulsing
   if(r.kind==='related')return `Related to ${who}'s research`;
@@ -102,7 +102,10 @@ function reasonHtml(r){const who=`<span class="who">${esc(r.person)}</span>`;
 // Author line: a followed researcher's own new paper shows their name in pulsing red here too (same as under "Why it's here").
 // Scholar writes "L Quezada", OpenAlex "Luis Quezada": match on surname plus first initial.
 function nameParts(n){const w=String(n||'').replace(/\(.*?\)/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s-]/g,' ').split(/\s+/).filter(Boolean);return w.length?{last:w[w.length-1],first:w[0][0]}:null;}
-function authorsHtml(p){const people=(p.reasons||[]).filter(r=>r.kind==='paper').map(r=>nameParts(r.person)).filter(Boolean);
+// Anyone named in "Why it's here" (new paper / cites / related) who is also an author of this paper counts as their own paper.
+const sameName=(a,b)=>a&&b&&a.last.length>1&&a.last===b.last&&a.first===b.first;
+function isAuthor(p,person){const n=nameParts(person);return !!p&&String(p.authors||'').split(/,\s*/).some(a=>sameName(nameParts(a),n));}
+function authorsHtml(p){const people=(p.reasons||[]).filter(r=>r.kind!=='search').map(r=>nameParts(r.person)).filter(Boolean);
   if(!people.length)return esc(p.authors);
   const found=new Set();
   const html=String(p.authors||'').split(/(,\s*)/).map(part=>{const a=nameParts(part),q=a&&a.last.length>1&&people.find(q=>q.last===a.last&&q.first===a.first);
@@ -112,7 +115,7 @@ function authorsHtml(p){const people=(p.reasons||[]).filter(r=>r.kind==='paper')
   return html+missing.map(r=>`, <span class="who new">${esc(r.person.replace(/\s*\(.*?\)/g,''))}</span>`).join('');}
 function whyHtml(p){const rs=p.reasons||[];
   if(!rs.length)return `<div class="why"><p class="muted">Alert types: ${esc(p.alertTypes)}</p>${p.citedWorks?`<p>Cites: ${esc(p.citedWorks)}</p>`:''}</div>`;
-  return `<div class="why"><h3>Why it's here</h3><ul>${[...rs].sort((a,b)=>(b.kind==='paper')-(a.kind==='paper')).map(r=>`<li>${reasonHtml(r)}</li>`).join('')}</ul></div>`;}
+  return `<div class="why"><h3>Why it's here</h3><ul>${[...rs].sort((a,b)=>(b.kind==='paper')-(a.kind==='paper')||isAuthor(p,b.person)-isAuthor(p,a.person)).map(r=>`<li>${reasonHtml(r,p)}</li>`).join('')}</ul></div>`;}
 // The abstract box has a fixed height so the buttons below stay put between papers; long abstracts open on request.
 // The closed height is the same for every paper; drag the box's bottom-right corner to change it (remembered in this browser).
 function savedAbstractHeight(){try{return localStorage.getItem('abstractHeight')||'';}catch(e){return '';}}
