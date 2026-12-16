@@ -15,6 +15,7 @@ Commands:
 Standard library only (Python 3.9+).
 """
 import argparse
+import collections
 import configparser
 import email
 import email.policy
@@ -23,7 +24,9 @@ import fcntl
 import html
 import imaplib
 import json
+import math
 import os
+import random
 import re
 import sqlite3
 import sys
@@ -319,6 +322,11 @@ CREATE TABLE IF NOT EXISTS follows(
   added_at TEXT,
   last_import TEXT,
   last_result TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS paper_scores(  -- interest model: how well each paper matches your past "Interested" choices
+  paper_id INTEGER PRIMARY KEY REFERENCES papers(paper_id) ON DELETE CASCADE,
+  score REAL NOT NULL,
+  top_pct REAL NOT NULL                -- 1 = in the best-matching 1% of all papers
 );
 """
 
@@ -1149,6 +1157,98 @@ def paper_reasons(conn):
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Interest model: learns from your decisions which papers you mark Interested, and scores every paper.
+# Logistic regression on title/abstract words, author surnames and the "Why it's here" reasons. Standard library
+# only; everything stays on this computer. Retrained in the background after imports and every few decisions.
+MODEL_MIN_YES, MODEL_MIN_NO, MODEL_RETRAIN_EVERY = 5, 20, 5
+MODEL_STOP = set('the of and a an in to for on with by is are we this that from as be at or our it its can which '
+                 'via using these their into than has have been also both such two one new show how not'.split())
+_model_lock = threading.Lock()
+
+
+def model_features(title, abstract, authors, reasons):
+    f = collections.Counter()
+    for w in re.findall(r'[a-z][a-z-]{2,}', ('%s %s %s' % (title, title, abstract)).lower()):
+        if w not in MODEL_STOP:
+            f['w:' + w] += 1
+    for a in (authors or '').split(','):
+        a = a.strip().rstrip('…').split()
+        if a:
+            f['au:' + a[-1].lower()] = 1
+    for r in reasons:
+        who = (r.get('person') or '').lower()
+        f['why:' + r['kind']] = 1
+        f['who:' + who] = 1
+        f['whykind:%s:%s' % (r['kind'], who)] = 1
+    return f
+
+
+def train_model(conn):
+    """Train on all decisions and store a score for every paper. Returns a short summary."""
+    reasons = paper_reasons(conn)
+    rows = conn.execute("""SELECT p.paper_id, p.title, coalesce(p.abstract, p.snippet, ''), p.authors, d.status
+                           FROM papers p LEFT JOIN decisions d USING(paper_id)""").fetchall()
+    feats = {r[0]: model_features(r[1], r[2], r[3], reasons.get(r[0], [])) for r in rows}
+    train = [(feats[r[0]], 1 if r[4] == 'Interested' else 0) for r in rows if r[4]]
+    yes = sum(y for _, y in train)
+    if yes < MODEL_MIN_YES or len(train) - yes < MODEL_MIN_NO:
+        conn.execute('DELETE FROM paper_scores')
+        conn.commit()
+        return {'trained': False, 'reason': 'needs at least %d Interested and %d other decisions' % (MODEL_MIN_YES, MODEL_MIN_NO)}
+    df = collections.Counter(w for f, _ in train for w in f)
+    idf = {w: math.log(len(train) / c) for w, c in df.items() if c >= 2}
+
+    def vec(f):
+        v = {w: (1 + math.log(c)) * idf[w] for w, c in f.items() if w in idf}
+        n = math.sqrt(sum(x * x for x in v.values())) or 1
+        return {w: x / n for w, x in v.items()}
+    data = [(vec(f), y) for f, y in train]
+    wpos = (len(data) - yes) / yes  # the rare "Interested" class counts as much as all the rest together
+    rnd = random.Random(1)
+    W, b, lr, lam = collections.defaultdict(float), 0.0, 0.5, 1e-4
+    for _ in range(30):
+        rnd.shuffle(data)
+        for v, y in data:
+            z = b + sum(W[w] * x for w, x in v.items())
+            p = 1 / (1 + math.exp(-max(-30.0, min(30.0, z))))
+            g = (p - y) * (wpos if y else 1)
+            b -= lr * g * 0.1
+            for w, x in v.items():
+                W[w] -= lr * (g * x + lam * W[w])
+    scores = sorted(((b + sum(W.get(w, 0) * x for w, x in vec(f).items()), pid) for pid, f in feats.items()), reverse=True)
+    n = len(scores)
+    with conn:
+        conn.execute('DELETE FROM paper_scores')
+        conn.executemany('INSERT INTO paper_scores(paper_id, score, top_pct) VALUES(?,?,?)',
+                         [(pid, sc, max(1, math.ceil(100 * (i + 1) / n))) for i, (sc, pid) in enumerate(scores)])
+    set_meta(conn, 'model_decisions', str(len(train)))
+    set_meta(conn, 'model_trained_at', utcnow())
+    return {'trained': True, 'decisions': len(train), 'interested': yes, 'papers': n}
+
+
+def retrain_model_async(force=False):
+    """Retrain in a background thread if there are new papers or MODEL_RETRAIN_EVERY new decisions (or force)."""
+    def run():
+        if not _model_lock.acquire(blocking=False):
+            return
+        try:
+            conn = db()
+            try:
+                decided = conn.execute("SELECT COUNT(*) FROM decisions WHERE status!=''").fetchone()[0]
+                last = int(get_meta(conn, 'model_decisions') or 0)
+                unscored = conn.execute('SELECT COUNT(*) FROM papers WHERE paper_id NOT IN (SELECT paper_id FROM paper_scores)').fetchone()[0]
+                if force or unscored or decided - last >= MODEL_RETRAIN_EVERY or decided < last:
+                    train_model(conn)
+            finally:
+                conn.close()
+        except Exception as e:
+            print('interest model: %s' % e, file=sys.stderr)
+        finally:
+            _model_lock.release()
+    threading.Thread(target=run, daemon=True).start()
+
+
 def review_data(conn):
     rows = conn.execute("""
         SELECT p.*, d.status, d.priority, d.notes,
@@ -1156,6 +1256,7 @@ def review_data(conn):
         FROM papers p LEFT JOIN decisions d ON d.paper_id=p.paper_id
         ORDER BY p.paper_id""").fetchall()
     reasons = paper_reasons(conn)
+    match = dict(conn.execute('SELECT paper_id, top_pct FROM paper_scores'))
     # When each paper reached your list: its first alert email, or the import day for OpenAlex follows.
     arrived = dict(conn.execute("SELECT paper_id, MIN(email_date) FROM mentions WHERE email_id NOT LIKE 'openalex:%' "
                                 "GROUP BY paper_id"))
@@ -1181,6 +1282,7 @@ def review_data(conn):
         'status': r['status'] or '',
         'priority': r['priority'] or '',
         'notes': r['notes'] or '',
+        'match': match.get(r['paper_id']),  # 1..100: in the top N% of papers by the interest model (None: no model yet)
     } for r in rows]
     return {'papers': papers, 'initDone': bool(get_meta(conn, 'init_done')), 'lastScan': get_meta(conn, 'last_scan')}
 
@@ -1331,7 +1433,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == '/api/decision':
                 conn = db()
                 try:
-                    return self._send(200, save_decision(conn, data))
+                    out = save_decision(conn, data)
+                    retrain_model_async()  # retrains only every MODEL_RETRAIN_EVERY new decisions
+                    return self._send(200, out)
                 finally:
                     conn.close()
             if self.path in ('/api/follows/save', '/api/follows/delete'):
@@ -1366,11 +1470,17 @@ def phased(cb, phase):
 
 
 def scan_job(cb):
-    return dict(run_scan(load_config(), phased(cb, 'scan')), phase='scan')
+    try:
+        return dict(run_scan(load_config(), phased(cb, 'scan')), phase='scan')
+    finally:
+        retrain_model_async()
 
 
 def abstracts_job(cb):
-    return dict(run_abstracts(load_config(), phased(cb, 'abstracts')), phase='abstracts')
+    try:
+        return dict(run_abstracts(load_config(), phased(cb, 'abstracts')), phase='abstracts')
+    finally:
+        retrain_model_async(force=True)
 
 
 def follows_job(cb):
@@ -1378,6 +1488,7 @@ def follows_job(cb):
     cfg = load_config()
     f = run_follows(cfg, phased(cb, 'follows'))
     a = run_abstracts(cfg, phased(cb, 'abstracts')) if not f.get('stopped') else {}
+    retrain_model_async(force=True)  # abstracts changed: rescore
     return dict(f, abstracts=a, phase='follows-done')
 
 
@@ -1402,6 +1513,7 @@ def daily_job(cb):
             scan_error = e
     f = run_follows(cfg, phased(cb, 'follows'))
     a = run_abstracts(cfg, phased(cb, 'abstracts'))
+    retrain_model_async(force=True)
     if scan_error:
         raise scan_error
     return dict(run_scan_summary(), follows=f, abstracts=a, phase='done')
@@ -1452,6 +1564,7 @@ def serve(cfg, port, open_browser=True):
             webbrowser.open('http://127.0.0.1:%d/' % port)
         return
     threading.Thread(target=scheduler, args=(Handler.jobs,), daemon=True).start()
+    retrain_model_async()
     url = 'http://127.0.0.1:%d/' % port
     print('Reviewer running at %s  (Ctrl+C to stop)' % url)
     if open_browser:
@@ -1506,6 +1619,7 @@ def main(argv=None):
     p.add_argument('--no-browser', action='store_true')
     sub.add_parser('follows', help='import papers by / citing the researchers on the settings page')
     sub.add_parser('status', help='show database counts')
+    sub.add_parser('train', help='retrain the interest model on your decisions now')
     args = ap.parse_args(argv)
     cfg = load_config()
 
@@ -1532,6 +1646,15 @@ def main(argv=None):
                 print('Stopped early: %s' % st['stopped'])
         elif args.cmd == 'status':
             cmd_status()
+        elif args.cmd == 'train':
+            conn = db()
+            try:
+                t0 = time.time()
+                st = train_model(conn)
+            finally:
+                conn.close()
+            print(('Trained on %(decisions)d decisions (%(interested)d Interested); scored %(papers)d papers' % st
+                   if st['trained'] else 'Not trained: ' + st['reason']) + ' in %.0f s.' % (time.time() - t0))
     except (Busy, RuntimeError) as e:  # setup problems (Gmail, OpenAlex limits): show the message, not a traceback
         raise SystemExit('Error: %s' % e)
     except KeyboardInterrupt:

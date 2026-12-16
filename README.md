@@ -138,6 +138,12 @@ Names are in violet; a researcher's **own new paper** shows their name in **puls
 
 These are the defaults: change them, or add more keys per action, under **⚙ Settings → Keyboard shortcuts**.
 
+**Match:** once you have marked at least 5 papers Interested, a small model learns from your decisions and shows how
+well each paper fits, e.g. **🎯 top 3% match** (among the 3% of papers most like the ones you liked). Choose
+**Best match first** in the sort menu to see the most promising papers first. It learns from the title, abstract,
+authors and why the paper is here, runs entirely on your computer, and retrains itself every few decisions and after
+each import (or run `python3 scholar.py train`).
+
 Pick a Priority and write Notes *before* pressing 1/2/3. Use the dropdowns at the top to see Interested, Maybe,
 Not interested or all papers. Going back to a paper you already decided shows your decision as a glowing button.
 
@@ -163,7 +169,7 @@ Not interested or all papers. Going back to a paper you already decided shows yo
 | Page looks out of date | Reload it (F5). |
 | Something else | Look at the last lines of `server.log` in this folder. |
 
-Command-line versions of the buttons: `python3 scholar.py scan`, `follows`, `abstracts`, `status`.
+Command-line versions of the buttons: `python3 scholar.py scan`, `follows`, `abstracts`, `train`, `status`.
 
 ## Files
 
