@@ -449,6 +449,8 @@ def store_paper(conn, p, source_id, date, subject, atype):
         'paper_title,title_key) VALUES(?,?,?,?,?,?,?,?)',
         (pid, source_id, date, subject, atype, p['cited_work'], p['title'], norm(p['title'])))
     new_mention = cur.rowcount
+    if not new_mention:  # already recorded (e.g. a daily follow import finding the same paper again): nothing changes
+        return new_paper, new_mention
     r = conn.execute('SELECT first_seen,last_seen,alert_types,alert_subjects,cited_works FROM papers '
                      'WHERE paper_id=?', (pid,)).fetchone()
     conn.execute('UPDATE papers SET first_seen=?,last_seen=?,alert_types=?,alert_subjects=?,cited_works=? '
@@ -1014,10 +1016,8 @@ def store_work(conn, w, source_id, subject, atype, cited_work=''):
     p = work_to_paper(w, cited_work)
     if not p['title'] or len(p['title']) < 4:
         return 0, 0
-    date = (w.get('publication_date') or '')[:10]
-    date = date + 'T00:00:00+00:00' if DATE_RE.fullmatch(date) else utcnow()
-    with conn:
-        return store_paper(conn, p, source_id, date, subject, atype)
+    with conn:  # "seen" = when it reached your list (today), not OpenAlex's publication date of its latest version
+        return store_paper(conn, p, source_id, utcnow(), subject, atype)
 
 
 def run_follows(cfg, progress=None, only=None):
@@ -1262,6 +1262,24 @@ def retrain_model_async(force=False):
     threading.Thread(target=run, daemon=True).start()
 
 
+ARXIV_NEW_RE = re.compile(r'^arxiv:(\d{2})(\d{2})\.\d{4,5}')        # 2410.23064 = October 2024
+ARXIV_OLD_RE = re.compile(r'^arxiv:[a-z.-]+/(\d{2})(\d{2})\d{3}')     # quant-ph/0101001 = January 2001
+
+
+def first_posted(conn):
+    """{paper_id: 'YYYY-MM'} of the earliest arXiv version, read from the arXiv number."""
+    out = {}
+    for alias, pid in conn.execute("SELECT alias, paper_id FROM aliases WHERE alias LIKE 'arxiv:%'"):
+        m = ARXIV_NEW_RE.match(alias) or ARXIV_OLD_RE.match(alias)
+        if not m or not 1 <= int(m.group(2)) <= 12:
+            continue
+        yy = int(m.group(1))
+        ym = '%d-%s' % (2000 + yy if m.re is ARXIV_NEW_RE or yy < 91 else 1900 + yy, m.group(2))
+        if pid not in out or ym < out[pid]:
+            out[pid] = ym
+    return out
+
+
 def review_data(conn):
     rows = conn.execute("""
         SELECT p.*, d.status, d.priority, d.notes,
@@ -1270,6 +1288,7 @@ def review_data(conn):
         ORDER BY p.paper_id""").fetchall()
     reasons = paper_reasons(conn)
     match = dict(conn.execute('SELECT paper_id, top_pct FROM paper_scores'))
+    posted = first_posted(conn)
     # When each paper reached your list: its first alert email, or the import day for OpenAlex follows.
     arrived = dict(conn.execute("SELECT paper_id, MIN(email_date) FROM mentions WHERE email_id NOT LIKE 'openalex:%' "
                                 "GROUP BY paper_id"))
@@ -1296,8 +1315,18 @@ def review_data(conn):
         'priority': r['priority'] or '',
         'notes': r['notes'] or '',
         'match': match.get(r['paper_id']),  # 1..100: in the top N% of papers by the interest model (None: no model yet)
+        'firstPosted': posted.get(r['paper_id'], ''),  # YYYY-MM of the first arXiv version, from its arXiv number
     } for r in rows]
-    return {'papers': papers, 'initDone': bool(get_meta(conn, 'init_done')), 'lastScan': get_meta(conn, 'last_scan')}
+    # Everyone you follow (Scholar alerts for a researcher, or the Follow list): their names light up in any author line.
+    followed = {}
+    for rs in reasons.values():
+        for x in rs:
+            if x['kind'] in ('paper', 'cites', 'related') and x['person']:
+                followed.setdefault(x['person'].lower(), x['person'])
+    for (name,) in conn.execute('SELECT name FROM follows'):
+        if name:
+            followed.setdefault(name.lower(), name)
+    return {'papers': papers, 'followed': sorted(followed.values()), 'initDone': bool(get_meta(conn, 'init_done')), 'lastScan': get_meta(conn, 'last_scan')}
 
 
 def save_decision(conn, data):

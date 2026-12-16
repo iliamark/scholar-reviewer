@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><base target="_blank"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scholar Research Reviewer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:20px;background:#111827;color:#f3f4f6;font:15px Arial,sans-serif}.wrap{max-width:880px;margin:auto}h1{font-size:25px}.panel,.paper{border:1px solid #374151;border-radius:14px;padding:20px;margin:16px 0;background:#1f2937}.scan{width:100%;background:#b91c1c;color:white;border:0;font-size:18px;font-weight:bold;padding:20px;border-radius:12px;cursor:pointer}.scan:disabled,.secondary:disabled{opacity:.5;cursor:default}.secondary{background:#374151;color:white;border:1px solid #4b5563;padding:10px;border-radius:8px;cursor:pointer}.link{background:none;border:0;color:#9ca3af;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}.toolbar,.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.muted{color:#9ca3af;font-size:13px}.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.numbers>div{text-align:center;background:#111827;border-radius:8px;padding:12px}.numbers strong{font-size:25px;display:block}select,textarea{background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px}textarea{width:100%;min-height:85px;font:inherit}.title{font-size:24px;font-weight:bold;line-height:1.4;margin:15px 0}.abstract{white-space:pre-wrap;line-height:1.7;padding:18px;background:#111827;border-radius:8px;margin:15px 0}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.buttons button{border:0;border-radius:8px;padding:14px;font-weight:bold;cursor:pointer}.yes{background:#166534;color:white}.maybe{background:#a16207;color:white}.no{background:#991b1b;color:white}.buttons button.chosen{outline:3px solid #f9fafb;outline-offset:2px}.yes.chosen{box-shadow:0 0 22px 6px #22c55e}.maybe.chosen{box-shadow:0 0 22px 6px #facc15}.no.chosen{box-shadow:0 0 22px 6px #ef4444}.buttons button.chosen::after{content:' ✓'}a{color:#93c5fd}.mention{border-bottom:1px solid #374151;padding:10px 0}.warn{color:#fbbf24}.error{color:#fca5a5}.good{color:#86efac}.progress{height:8px;background:#374151;border-radius:8px;overflow:hidden}.bar{height:100%;background:#ef4444;width:0;transition:width .2s}.links{display:flex;gap:10px;flex-wrap:wrap}.links a{display:inline-block;background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;text-decoration:none}.links a:hover{background:#111827}.why{margin:14px 0}.why h3{margin:0 0 6px}.why ul{margin:0;padding-left:20px;line-height:1.6}.who{color:#c4b5fd;font-weight:bold}.who.new{color:#f87171;animation:newpulse 1.6s ease-in-out infinite}@keyframes newpulse{0%,100%{opacity:1;text-shadow:0 0 6px rgba(239,68,68,.75)}50%{opacity:.55;text-shadow:none}}@media(prefers-reduced-motion:reduce){.who.new{animation:none;text-shadow:0 0 6px rgba(239,68,68,.75)}}.cited{font-style:italic}.behind{font-size:13px;color:#fbbf24}.behind.ok{color:#86efac}.settings-btn{background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;color:#f3f4f6;text-decoration:none}.settings-btn:hover{background:#374151}.form{display:flex;gap:10px;flex-wrap:wrap}.form input{flex:1;min-width:200px;background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px;font:inherit}.title{min-height:2.8em}.byline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;line-height:1.3}.abstract{height:calc(4 * 1.7em + 36px);min-height:calc(1.7em + 36px);overflow:hidden;resize:vertical;margin-bottom:4px}.abstract.open{height:auto!important;resize:none}.more{height:22px;margin-bottom:10px}.why{min-height:5.2em}.why ul{min-height:3.2em}.match.hi{color:#4ade80;font-weight:bold}.match.mid{color:#86efac}.match.lo{color:#9ca3af}@media(max-width:600px){.numbers{grid-template-columns:repeat(2,1fr)}.buttons{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#111827;color:#f3f4f6;font:15px Arial,sans-serif}.wrap{max-width:880px;margin:auto}h1{font-size:25px}.panel,.paper{border:1px solid #374151;border-radius:14px;padding:20px;margin:16px 0;background:#1f2937}.scan{width:100%;background:#b91c1c;color:white;border:0;font-size:18px;font-weight:bold;padding:20px;border-radius:12px;cursor:pointer}.scan:disabled,.secondary:disabled{opacity:.5;cursor:default}.secondary{background:#374151;color:white;border:1px solid #4b5563;padding:10px;border-radius:8px;cursor:pointer}.link{background:none;border:0;color:#9ca3af;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}.toolbar,.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.muted{color:#9ca3af;font-size:13px}.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.numbers>div{text-align:center;background:#111827;border-radius:8px;padding:12px}.numbers strong{font-size:25px;display:block}select,textarea{background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px}textarea{width:100%;min-height:85px;font:inherit}.title{font-size:24px;font-weight:bold;line-height:1.4;margin:15px 0}.abstract{white-space:pre-wrap;line-height:1.7;padding:18px;background:#111827;border-radius:8px;margin:15px 0}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.buttons button{border:0;border-radius:8px;padding:14px;font-weight:bold;cursor:pointer}.yes{background:#166534;color:white}.maybe{background:#a16207;color:white}.no{background:#991b1b;color:white}.buttons button.chosen{outline:3px solid #f9fafb;outline-offset:2px}.yes.chosen{box-shadow:0 0 22px 6px #22c55e}.maybe.chosen{box-shadow:0 0 22px 6px #facc15}.no.chosen{box-shadow:0 0 22px 6px #ef4444}.buttons button.chosen::after{content:' ✓'}a{color:#93c5fd}.mention{border-bottom:1px solid #374151;padding:10px 0}.warn{color:#fbbf24}.error{color:#fca5a5}.good{color:#86efac}.progress{height:8px;background:#374151;border-radius:8px;overflow:hidden}.bar{height:100%;background:#ef4444;width:0;transition:width .2s}.links{display:flex;gap:10px;flex-wrap:wrap}.links a{display:inline-block;background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;text-decoration:none}.links a:hover{background:#111827}.why{margin:14px 0}.why h3{margin:0 0 6px}.why ul{margin:0;padding-left:20px;line-height:1.6}.who{color:#c4b5fd;font-weight:bold}.who.new{color:#f87171;animation:newpulse 1.6s ease-in-out infinite}@keyframes newpulse{0%,100%{opacity:1;text-shadow:0 0 6px rgba(239,68,68,.75)}50%{opacity:.55;text-shadow:none}}@media(prefers-reduced-motion:reduce){.who.new{animation:none;text-shadow:0 0 6px rgba(239,68,68,.75)}}.cited{font-style:italic}.behind{font-size:13px;color:#fbbf24}.behind.ok{color:#86efac}.settings-btn{background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;color:#f3f4f6;text-decoration:none}.settings-btn:hover{background:#374151}.form{display:flex;gap:10px;flex-wrap:wrap}.form input{flex:1;min-width:200px;background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:10px;font:inherit}.title{min-height:2.8em}.byline{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;line-height:1.3}.abstract{height:calc(4 * 1.7em + 36px);min-height:calc(1.7em + 36px);overflow:hidden;resize:vertical;margin-bottom:4px}.abstract.open{height:auto!important;resize:none}.more{height:22px;margin-bottom:10px}.why{min-height:5.2em}.why ul{min-height:3.2em}.match.hi{color:#4ade80;font-weight:bold}.match.mid{color:#86efac}.match.lo{color:#9ca3af}.posted{color:#fbbf24}@media(max-width:600px){.numbers{grid-template-columns:repeat(2,1fr)}.buttons{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
 <div class="toolbar"><h1>Scholar Research Reviewer</h1><span class="toolbar"><span id="behind" class="behind"></span><span id="stats" class="muted">Loading...</span><a class="settings-btn" href="/settings" title="Choose researchers to follow">⚙ Settings</a></span></div>
 <div class="panel" id="setup" hidden>
@@ -24,11 +24,11 @@
 </div>
 <div class="toolbar"><div><select id="filter" onchange="changeFilter()"><option value="unreviewed">Unreviewed</option><option value="interested">Interested</option><option value="maybe">Maybe</option><option value="rejected">Not interested</option><option value="all">All papers</option></select>
   <select id="sort" onchange="changeFilter()"><option value="behind" selected>Most days behind first</option><option value="match">Best match first</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="mentions">Most mentions</option></select></div>
-  <button class="secondary" onclick="loadData()">Refresh papers</button><span id="saved" class="good">All saved</span></div>
+  <button class="secondary" onclick="loadData(true)">Refresh papers</button><span id="saved" class="good">All saved</span></div>
 <div class="paper" id="paper">Loading papers...</div>
 </div><script>
 let all=[],visible=[],history=[],pos=-1,expanded=false,loading=false,jobRunning=false,reloadWanted=false;
-let saveQueue=[],saveBusy=false,failed=[],mentionsCache={},requestId=0,initDone=true;
+let followed=[],saveQueue=[],saveBusy=false,failed=[],mentionsCache={},requestId=0,initDone=true;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function safeUrl(s){try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:'';}catch(e){return '';}}
@@ -59,15 +59,24 @@ function stats(){$('stats').textContent=all.filter(p=>p.status).length+' reviewe
 async function loadData(preserve=false){
   if(loading)return;if(saveBusy||saveQueue.length||failed.length){reloadWanted=true;return;}
   loading=true;const old=preserve?current()?.key:null;if(!preserve)$('paper').textContent='Loading papers...';
-  try{const r=await api('/api/papers');all=r.papers||[];initDone=r.initDone;mentionsCache={};}
+  try{const r=await api('/api/papers');all=r.papers||[];followed=(r.followed||[]).map(nameParts).filter(Boolean);initDone=r.initDone;mentionsCache={};}
   catch(e){loading=false;$('paper').textContent='Load failed: '+e.message;return;}
   loading=false;filtered();
   if(old&&all.some(p=>p.key===old)){render();return;}
+  if(!navRestored){navRestored=true;if(restoreNav()){render();return;}}
   history=[];pos=-1;if(visible.length)visit(visible[0]);else render();}
+// Back/forward history survives a page reload: remember the papers you went through and where you are.
+let navRestored=false;
+function saveNav(){if(!navRestored)return;const cut=Math.max(0,history.length-500);
+  try{localStorage.setItem('nav',JSON.stringify({history:history.slice(cut),pos:pos-cut}));}catch(e){}}
+function restoreNav(){try{const n=JSON.parse(localStorage.getItem('nav')||'null');if(!n||!Array.isArray(n.history))return false;
+  const have=new Set(all.map(p=>p.key)),h=[];let np=0;
+  n.history.forEach((k,i)=>{if(have.has(k)){if(i<=n.pos)np=h.length;h.push(k);}});
+  if(!h.length)return false;history=h;pos=np;return true;}catch(e){return false;}}
 function changeFilter(){try{localStorage.setItem('sort',$('sort').value);}catch(e){}filtered();history=[];pos=-1;if(visible.length)visit(visible[0]);else render();}
 function visit(p){if(!p)return;history=history.slice(0,pos+1);history.push(p.key);pos=history.length-1;render();}
 function render(){
-  stats();const p=current(),req=++requestId;
+  saveNav();stats();const p=current(),req=++requestId;
   if(!p){$('paper').innerHTML=all.length?'<h3>No papers in this category.</h3>':`<h3>No papers yet.</h3><p class="muted">${initDone?'Press Scan to import your Scholar alerts.':'Follow the steps above to connect Gmail and import your alerts.'}</p>`;return;}
   const i=visible.findIndex(x=>x.key===p.key),url=safeUrl(p.url)||safeUrl(p.scholarUrl);  // Scholar's redirect only if no direct link
   // On the Unreviewed list every decision removes the paper, so "Paper 1 of N" never moves; show progress instead.
@@ -77,7 +86,7 @@ function render(){
     :(i>=0?'Paper '+n(i+1)+' of '+n(visible.length):'No longer in this list');
   $('paper').innerHTML=`<div class="muted">${where} · <span class="behind">${daysBehindText(p)}</span> · ${matchHtml(p)}${p.mentions} mention${p.mentions==1?'':'s'} · first seen ${esc(day(p.firstSeen))}</div>
   <div class="title">${esc(p.title)}</div>
-  <div class="muted byline" title="${esc(p.authors)}">${authorsHtml(p)}${p.publication?' · '+esc(p.publication):''}${p.year&&!p.publication.includes(p.year)?' · '+esc(p.year):''}</div>
+  <div class="muted byline" title="${esc(p.authors)}">${authorsHtml(p)}${p.publication?' · '+esc(p.publication):''}${p.year&&!p.publication.includes(p.year)?' · '+esc(p.year):''}${postedHtml(p)}</div>
   <p class="links">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open paper${kh('open')}</a>`:'<a style="visibility:hidden">Open paper</a>'}</p>
   <h3>Abstract</h3><div class="muted">${esc(p.abstractSource)} · ${esc(p.abstractStatus)}</div>
   <div class="abstract" id="abstract">${esc(p.abstract||'No abstract available yet.')}</div>
@@ -101,21 +110,29 @@ function reasonHtml(r,p){const who=`<span class="who${r.kind!=='search'&&isAutho
   return esc(r.subject||r.citedWork||'Scholar alert');}
 // Author line: a followed researcher's own new paper shows their name in pulsing red here too (same as under "Why it's here").
 // Scholar writes "L Quezada", OpenAlex "Luis Quezada": match on surname plus first initial.
-function nameParts(n){const w=String(n||'').replace(/\(.*?\)/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s-]/g,' ').split(/\s+/).filter(Boolean);return w.length?{last:w[w.length-1],first:w[0][0]}:null;}
+function nameParts(n){const w=String(n||'').replace(/\(.*?\)/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s-]/g,' ').split(/\s+/).filter(Boolean);
+  if(!w.length)return null;const last=w[w.length-1];return {last,first:w[0][0],parts:last.split('-').filter(x=>x.length>1)};}
+// Same first initial, and the same surname, or one part of a double surname ("Arnon" = "Arnon-Friedman").
+const sameName=(a,b)=>!!(a&&b&&a.first===b.first&&a.last.length>1&&b.last.length>1&&(a.last===b.last||a.parts.some(x=>b.parts.includes(x))));
 // Anyone named in "Why it's here" (new paper / cites / related) who is also an author of this paper counts as their own paper.
-const sameName=(a,b)=>a&&b&&a.last.length>1&&a.last===b.last&&a.first===b.first;
 function isAuthor(p,person){const n=nameParts(person);return !!p&&String(p.authors||'').split(/,\s*/).some(a=>sameName(nameParts(a),n));}
-function authorsHtml(p){const people=(p.reasons||[]).filter(r=>r.kind!=='search').map(r=>nameParts(r.person)).filter(Boolean);
+// Every researcher you follow (by Scholar alert or the Follow list) lights up red in any author line.
+function authorsHtml(p){const mine=(p.reasons||[]).filter(r=>r.kind!=='search').map(r=>nameParts(r.person)).filter(Boolean);
+  const people=mine.concat(followed);
   if(!people.length)return esc(p.authors);
   const found=new Set();
-  const html=String(p.authors||'').split(/(,\s*)/).map(part=>{const a=nameParts(part),q=a&&a.last.length>1&&people.find(q=>q.last===a.last&&q.first===a.first);
+  const html=String(p.authors||'').split(/(,\s*)/).map(part=>{const a=nameParts(part),q=a&&people.find(q=>sameName(a,q));
     if(q){found.add(q);return `<span class="who new">${esc(part)}</span>`;}return esc(part);}).join('');
   // Scholar cuts long author lists ("…"): add the followed researcher's name at the end so it still shows.
-  const missing=(p.reasons||[]).filter(r=>r.kind==='paper'&&!found.has(people.find(q=>{const n=nameParts(r.person);return n&&q.last===n.last&&q.first===n.first;})));
+  const missing=(p.reasons||[]).filter(r=>r.kind==='paper'&&!found.has(mine.find(q=>sameName(q,nameParts(r.person)))));
   return html+missing.map(r=>`, <span class="who new">${esc(r.person.replace(/\s*\(.*?\)/g,''))}</span>`).join('');}
 // Interest model: "top 3% match" = among the 3% of papers most like the ones you marked Interested.
 function matchHtml(p){if(p.match==null)return '';const m=p.match,c=m<=5?'hi':m<=20?'mid':'lo';
   return `<span class="match ${c}" title="How much this paper resembles the ones you marked Interested (learned from your decisions)">🎯 top ${m}% match</span> · `;}
+// "first posted Oct 2024": the first arXiv version, when it is from an earlier year than the publication shown.
+function postedHtml(p){const fp=p.firstPosted;if(!fp)return '';const pub=parseInt(p.year)||parseInt((String(p.publication).match(/(19|20)\d\d/)||[])[0]);
+  if(!pub||parseInt(fp)>=pub)return '';const [y,m]=fp.split('-');
+  return ` · <span class="posted">first posted ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y}</span>`;}
 function whyHtml(p){const rs=p.reasons||[];
   if(!rs.length)return `<div class="why"><p class="muted">Alert types: ${esc(p.alertTypes)}</p>${p.citedWorks?`<p>Cites: ${esc(p.citedWorks)}</p>`:''}</div>`;
   return `<div class="why"><h3>Why it's here</h3><ul>${[...rs].sort((a,b)=>(b.kind==='paper')-(a.kind==='paper')||isAuthor(p,b.person)-isAuthor(p,a.person)).map(r=>`<li>${reasonHtml(r,p)}</li>`).join('')}</ul></div>`;}
@@ -148,10 +165,53 @@ async function pump(){
   catch(e){item.attempts++;if(item.attempts<4){saveBusy=false;setTimeout(pump,800*item.attempts);return;}failed.push({title:item.data.title,error:e.message});saveQueue.shift();}
   saveBusy=false;saveStatus();
   if(saveQueue.length)pump();else if(reloadWanted&&!failed.length){reloadWanted=false;loadData(true);}}
+// All caught up: a random celebration on a full-screen canvas (click or any key ends it early).
+function celebrate(kind){
+  document.getElementById('party')?.remove();
+  const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+  const cv=document.createElement('canvas');cv.id='party';
+  cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none';
+  document.body.appendChild(cv);const dpr=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const hue=()=>`hsl(${R(0,360)|0},90%,60%)`;
+  const kinds={
+    frogs(){const n=R(6,16)|0;return Array.from({length:n},()=>({e:pick(['🐸','🐸','🐸','🐊','🦗']),s:R(36,80),x:R(-300,-40),y:H-R(10,60),
+      base:0,hop:R(0.8,1.6),t:R(0,1),vx:R(3,7),h:R(H*0.25,H*0.7),step(p){p.t+=0.016*p.hop;p.x+=p.vx;const f=p.t%1;p.y=H-30-p.h*4*f*(1-f);},
+      draw(p){g.font=p.s+'px serif';g.fillText(p.e,p.x,p.y);}}));},
+    fireworks(){const ps=[];let next=0,f=0;return [{step(){f++;if(f>=next&&f<240){next=f+R(8,30);const x=R(W*0.1,W*0.9),y=R(H*0.1,H*0.5),c=hue(),n=R(40,90)|0;
+      for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=R(2,6);ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c});}}
+      for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.vx*=0.985;p.l-=0.012;}},
+      draw(){for(const p of ps)if(p.l>0){g.globalAlpha=p.l;g.fillStyle=p.c;g.fillRect(p.x,p.y,3,3);}g.globalAlpha=1;}}];},
+    confetti(){return Array.from({length:R(150,300)|0},()=>({x:R(0,W),y:R(-H,0),w:R(6,12),h:R(4,8),c:hue(),r:R(0,6),vr:R(-0.2,0.2),vy:R(2,5),sw:R(0,6),
+      step(p){p.y+=p.vy;p.r+=p.vr;p.sw+=0.05;p.x+=Math.sin(p.sw);},draw(p){g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore();}}));},
+    balloons(){return Array.from({length:R(12,30)|0},()=>({x:R(0,W),y:H+R(20,400),s:R(40,80),vy:R(1.5,3.5),sw:R(0,6),
+      step(p){p.y-=p.vy;p.sw+=0.03;p.x+=Math.sin(p.sw)*0.8;},draw(p){g.font=p.s+'px serif';g.fillText('🎈',p.x,p.y);}}));},
+    rain(){const set=[pick(['🦄','🍕','🐙','🦆','🐢','🌟','🍩','🐧','🦖','🌈','🐝','🍉']),pick(['🎉','⭐','💫','🍀','🐳','🦋'])];
+      return Array.from({length:R(40,90)|0},()=>({e:pick(set),x:R(0,W),y:R(-H,-40),s:R(28,64),vy:R(2,6),r:R(0,6),vr:R(-0.05,0.05),
+      step(p){p.y+=p.vy;p.r+=p.vr;},draw(p){g.save();g.translate(p.x,p.y);g.rotate(p.r);g.font=p.s+'px serif';g.fillText(p.e,0,0);g.restore();}}));},
+    rockets(){const trail=[];return Array.from({length:R(3,8)|0},()=>({x:R(-200,W*0.5),y:H+R(0,300),v:R(5,10),s:R(40,70),
+      step(p){p.x+=p.v*0.7;p.y-=p.v;trail.push({x:p.x,y:p.y+p.s*0.2,l:1,c:hue()});for(const t of trail)t.l-=0.02;},
+      draw(p){for(const t of trail)if(t.l>0){g.globalAlpha=t.l;g.fillStyle=t.c;g.fillRect(t.x+R(-4,4),t.y+R(-4,4),3,3);}g.globalAlpha=1;g.font=p.s+'px serif';g.fillText('🚀',p.x,p.y);}}));},
+  };
+  const names=Object.keys(kinds);kind=kinds[kind]?kind:pick(names);let things=kinds[kind]();
+  if(Math.random()<0.25){const extra=pick(names.filter(n=>n!==kind));things=things.concat(kinds[extra]());}  // sometimes two at once
+  const msg=pick(['All caught up!','Inbox zero, scholar edition','Nothing left to review','You read the whole internet','Done! Go do some research','Queue cleared']);
+  const em=pick(['🎉','🥳','🏆','✨','🐸','🎆','🍾','🧠']);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let f=0,stop=false;
+  const end=()=>{stop=true;cv.remove();removeEventListener('keydown',end,true);removeEventListener('pointerdown',end,true);};
+  addEventListener('keydown',end,true);addEventListener('pointerdown',end,true);
+  (function frame(){if(stop)return;f++;g.clearRect(0,0,W,H);
+    if(!reduce)for(const p of things){p.step(p);p.draw(p);}
+    const a=Math.min(1,f/20,(330-f)/30);g.globalAlpha=Math.max(0,a);g.textAlign='center';g.font='bold 44px system-ui,sans-serif';
+    g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=6;g.strokeText(em+' '+msg+' '+em,W/2,H*0.38);g.fillText(em+' '+msg+' '+em,W/2,H*0.38);
+    g.globalAlpha=1;g.textAlign='start';if(f<330)requestAnimationFrame(frame);else end();})();
+  return kind;}
 function decide(status){
   if(loading)return;const p=current();if(!p)return;
+  const wasLast=status&&!p.status&&all.filter(x=>!x.status).length===1;
   p.status=status;p.priority=$('priority').value;p.notes=$('notes').value;
   enqueue({key:p.key,title:p.title,status,priority:p.priority,notes:p.notes});filtered();
+  if(wasLast)celebrate();
   if(!status){render();return;}
   if(pos<history.length-1){pos++;render();return;}
   const candidate=visible.find(x=>!history.includes(x.key));if(candidate)visit(candidate);else render();}
