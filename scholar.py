@@ -10,9 +10,10 @@ Commands:
   python3 scholar.py scan        import new Scholar alert emails (never changes Gmail)
   python3 scholar.py follows     import papers by / citing the researchers chosen in Settings
   python3 scholar.py abstracts   fetch missing abstracts (arXiv / OpenAlex)
+  python3 scholar.py train       retrain the interest model on your decisions
   python3 scholar.py status      show database counts
 
-Standard library only (Python 3.9+).
+Standard library only (Python 3.9+). Linux, macOS and Windows (there: `py scholar.py ...`).
 """
 import argparse
 import collections
@@ -20,7 +21,11 @@ import configparser
 import email
 import email.policy
 import email.utils
-import fcntl
+try:
+    import fcntl  # Linux / macOS
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
 import html
 import imaplib
 import json
@@ -62,7 +67,7 @@ def load_config():
         'abstracts': {'contact_email': '', 'openalex_api_key': ''},
         'review': {'port': '8766'},
     })
-    cp.read(CONFIG_PATH)
+    cp.read(CONFIG_PATH, encoding='utf-8-sig')  # utf-8-sig: Windows Notepad may add a BOM
     return {
         'user': os.environ.get('SCHOLAR_GMAIL_USER') or cp['gmail']['user'].strip(),
         # Gmail app password (myaccount.google.com/apppasswords): read mail over IMAP, no weekly re-login.
@@ -365,16 +370,24 @@ class JobLock:
     """Cross-process lock so `scan`, `abstracts` and `init` never run at the same time."""
 
     def __enter__(self):
-        self.f = open(LOCK_PATH, 'w')
+        self.f = open(LOCK_PATH, 'a+')
         try:
-            fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+            if fcntl:
+                fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            else:
+                self.f.seek(0)
+                msvcrt.locking(self.f.fileno(), msvcrt.LK_NBLCK, 1)  # lock the first byte, fail at once if taken
+        except OSError:  # BlockingIOError on Linux/macOS, PermissionError on Windows
             self.f.close()
             raise Busy('Another scan / abstracts job is already running')
         return self
 
     def __exit__(self, *exc):
-        fcntl.flock(self.f, fcntl.LOCK_UN)
+        if fcntl:
+            fcntl.flock(self.f, fcntl.LOCK_UN)
+        else:
+            self.f.seek(0)
+            msvcrt.locking(self.f.fileno(), msvcrt.LK_UNLCK, 1)
         self.f.close()
 
 
@@ -1606,6 +1619,13 @@ def cmd_status():
 
 
 def main(argv=None):
+    if sys.stdout is None:  # started without a console (Windows pythonw / pyw): log to server.log instead
+        sys.stdout = sys.stderr = open(os.path.join(HERE, 'server.log'), 'a', encoding='utf-8', buffering=1)
+    for stream in (sys.stdout, sys.stderr):  # never crash on "—" or "…" in a console that can't show them
+        try:
+            stream.reconfigure(errors='replace')
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description='Local Google Scholar alert reviewer')
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('init', help='one-time: import Scholar alert history')

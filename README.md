@@ -16,8 +16,9 @@ Everything runs on your own computer. Your papers and decisions are stored in on
 
 ## What you need
 
-- **Linux or macOS** (Windows is not supported).
-- **Python 3.9 or newer.** Check with `python3 --version`. Nothing else to install: the program uses only Python's built-in libraries.
+- **Linux, macOS or Windows.**
+- **Python 3.9 or newer.** Check with `python3 --version` (Windows: `py --version`). Nothing else to install: the program uses only Python's built-in libraries.
+  On Windows, get it from <https://www.python.org/downloads/> and tick **Add python.exe to PATH** during setup.
 - **A Gmail account that receives Google Scholar alerts** (optional, but that's the main source of papers).
 - **A free OpenAlex account** (for full abstracts and for following researchers).
 
@@ -47,6 +48,9 @@ cd ~/scholar-reviewer
 cp config.example.ini config.ini
 chmod 600 config.ini
 ```
+
+On Windows, open a Command Prompt in the folder (type `cmd` in the Explorer address bar) and run
+`copy config.example.ini config.ini`, or just copy the file in Explorer and rename the copy.
 
 `config.ini` holds your passwords and keys. Keep it private and never share it.
 
@@ -89,6 +93,8 @@ Without a key, OpenAlex only allows a tiny daily budget shared by everyone on yo
 python3 scholar.py review
 ```
 
+On Windows, double-click **`start.bat`** (or run `py scholar.py review`).
+
 Your browser opens **<http://127.0.0.1:8766>**. Keep the terminal open while you use it (Ctrl+C stops it).
 
 **First time with Gmail:** click **IMPORT ALL SCHOLAR ALERTS**. It reads all your past Scholar alert emails; with a big
@@ -109,7 +115,7 @@ name), and click **Follow**. For each person choose:
 
 Then click **Import from followed researchers now**. Each import adds at most 1,000 papers per person and kind.
 
-### 7. Start automatically (optional, Linux desktops)
+### 7. Start automatically (optional: Linux desktops and Windows)
 
 ```bash
 bash install.sh
@@ -117,6 +123,11 @@ bash install.sh
 
 This starts the program in the background now and at every login, and adds **Scholar Reviewer** to your app menu and a
 desktop icon. Open <http://127.0.0.1:8766> (or click the icon) whenever you want to review.
+
+**Windows:** double-click **`install-windows.bat`**. It starts the program in the background now and at every login
+(no console window) and puts a **Scholar Reviewer** icon on your desktop. Messages go to `server.log` in this folder.
+To undo it, delete the two "Scholar Reviewer" shortcuts: the one on the desktop and the one in the Startup folder
+(type `shell:startup` in the Explorer address bar).
 
 On macOS, just run `python3 scholar.py review` when you want to use it.
 
@@ -169,7 +180,7 @@ Not interested or all papers. Going back to a paper you already decided shows yo
 | Page looks out of date | Reload it (F5). |
 | Something else | Look at the last lines of `server.log` in this folder. |
 
-Command-line versions of the buttons: `python3 scholar.py scan`, `follows`, `abstracts`, `train`, `status`.
+Command-line versions of the buttons (Windows: `py` instead of `python3`): `python3 scholar.py scan`, `follows`, `abstracts`, `train`, `status`.
 
 ## Files
 
@@ -179,6 +190,7 @@ Command-line versions of the buttons: `python3 scholar.py scan`, `follows`, `abs
 | `reviewer.html`, `settings.html` | The two pages |
 | `config.example.ini` | Settings template (copy to `config.ini`) |
 | `launch.sh`, `install.sh` | Start script and optional Linux auto-start installer |
+| `start.bat`, `install-windows.bat` (+ `.ps1`) | The same for Windows |
 | `scholar.db` | Created on first run: your papers and decisions |
 
 ## License

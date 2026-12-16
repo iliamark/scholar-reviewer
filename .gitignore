@@ -10,3 +10,7 @@
 !/launch.sh
 !/install.sh
 !/LICENSE
+!/.gitattributes
+!/start.bat
+!/install-windows.bat
+!/install-windows.ps1
