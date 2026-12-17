@@ -1,38 +1,54 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scholar Reviewer – Settings</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')==='light'?'light':'dark';}catch(e){}</script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:20px;background:#111827;color:#f3f4f6;font:15px Arial,sans-serif}
+:root{--bg:#111827;--panel:#1f2937;--line:#374151;--line2:#4b5563;--field-border:#6b7280;--btn-border:#2d3748;--btn:#18202c;--text:#f3f4f6;--muted:#9ca3af;--link:#93c5fd;--warn:#fbbf24;--error:#fca5a5;--good:#86efac;--match-hi:#4ade80;--who:#c4b5fd;--who-new:#f87171;--outline:#f9fafb;--sec-bg:#374151;--sec-text:white;--scheme:dark;--glow-new:rgba(239,68,68,.75);color-scheme:var(--scheme)}
+:root[data-theme=light]{--bg:#eef1f5;--panel:#ffffff;--line:#d1d5db;--line2:#9ca3af;--field-border:#9ca3af;--btn-border:#cbd5e1;--btn:#f8fafc;--text:#111827;--muted:#4b5563;--link:#1d4ed8;--warn:#b45309;--error:#b91c1c;--good:#15803d;--match-hi:#15803d;--who:#6d28d9;--who-new:#dc2626;--outline:#111827;--sec-bg:#e5e7eb;--sec-text:#111827;--scheme:light;--glow-new:rgba(220,38,38,.35)}
+
+*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
 .wrap{max-width:880px;margin:auto}h1{font-size:25px}h2{font-size:19px;margin:0 0 6px}
-.panel{border:1px solid #374151;border-radius:14px;padding:20px;margin:16px 0;background:#1f2937}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;background:var(--panel)}
 .toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.muted{color:#9ca3af;font-size:13px}.error{color:#fca5a5}.good{color:#86efac}.warn{color:#fbbf24}
-a{color:#93c5fd}
-.btn{background:#18202c;border:1px solid #2d3748;border-radius:8px;padding:8px 14px;color:#f3f4f6;text-decoration:none;cursor:pointer;font:inherit}
-.btn:hover{background:#374151}.btn:disabled{opacity:.5;cursor:default}
-.primary{background:#b91c1c;border:0;font-weight:bold;padding:12px 18px}.primary:hover{background:#991b1b}
-.danger{color:#fca5a5}
-input[type=text],input[type=date]{background:#111827;color:white;border:1px solid #6b7280;border-radius:7px;padding:9px;font:inherit}
-input[type=text]{flex:1;min-width:200px}input[type=date]{color-scheme:dark}
+.muted{color:var(--muted);font-size:13px}.error{color:var(--error)}.good{color:var(--good)}.warn{color:var(--warn)}
+a{color:var(--link)}
+.btn{background:var(--btn);border:1px solid var(--btn-border);border-radius:8px;padding:8px 14px;color:var(--text);text-decoration:none;cursor:pointer;font:inherit}
+.btn:hover{background:var(--line)}.btn:disabled{opacity:.5;cursor:default}
+.primary{background:#b91c1c;color:white;border:0;font-weight:bold;padding:12px 18px}.primary:hover{background:#991b1b}
+.danger{color:var(--error)}
+input[type=text],input[type=date],input[type=search]{background:var(--bg);color:var(--text);border:1px solid var(--field-border);border-radius:7px;padding:9px;font:inherit}
+input[type=text]{flex:1;min-width:200px}input[type=date]{color-scheme:var(--scheme)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.person{border-top:1px solid #374151;padding:14px 0}.person:first-child{border-top:0}
+.person{border-top:1px solid var(--line);padding:14px 0}.person:first-child{border-top:0}
+.person.fresh{animation:slidein .6s ease-out,glow 2.5s ease-out}
+@keyframes slidein{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
+@keyframes glow{from{background:rgba(139,92,246,.25)}to{background:transparent}}
+#fq{width:100%;box-sizing:border-box;margin-bottom:6px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:520px}
+dialog::backdrop{background:rgba(0,0,0,.55)}dialog .row{justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 .name{font-weight:bold;font-size:16px}.opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:10px 0 6px}
 .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.result{border-top:1px solid #374151;padding:10px 0;display:flex;gap:12px;justify-content:space-between;align-items:center}
+.result{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;justify-content:space-between;align-items:center}
 .result:first-child{border-top:0}
-.keys{width:100%;border-collapse:collapse}.keys td{border-top:1px solid #374151;padding:9px 6px;vertical-align:middle}.keys tr:first-child td{border-top:0}
-.keys td:first-child{width:38%}.chip{display:inline-flex;align-items:center;gap:4px;background:#111827;border:1px solid #4b5563;border-radius:6px;padding:4px 4px 4px 10px;margin:2px 6px 2px 0;font-weight:bold;min-width:34px}
-.chip button{background:none;border:0;color:#9ca3af;cursor:pointer;font-size:15px;padding:0 5px;line-height:1}.chip button:hover{color:#fca5a5}
-.addkey{font-size:13px;padding:5px 10px}.addkey.listening{border-color:#fbbf24;color:#fbbf24}
+.keys{width:100%;border-collapse:collapse}.keys td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:middle}.keys tr:first-child td{border-top:0}
+.keys td:first-child{width:38%}.chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:4px 4px 4px 10px;margin:2px 6px 2px 0;font-weight:bold;min-width:34px}
+.chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:0 5px;line-height:1}.chip button:hover{color:var(--error)}
+.addkey{font-size:13px;padding:5px 10px}.addkey.listening{border-color:var(--warn);color:var(--warn)}
 </style></head><body><div class="wrap">
-<div class="toolbar"><h1>Settings</h1><a class="btn" href="/">← Back to papers</a></div>
+<div class="toolbar"><h1>Settings</h1><span class="row"><button class="btn" id="themeBtn" onclick="toggleTheme()">☀️</button><a class="btn" href="/">← Back to papers</a></span></div>
 
 <div class="panel">
   <h2>Researchers you follow</h2>
   <p class="muted">For each person choose what to import into your review list: papers <b>they wrote</b>, papers that <b>cite their work</b>, or both, published on or after the date. Papers come from OpenAlex, usually with the full abstract, and merge with ones already imported from your Scholar alerts.</p>
   <div id="keyWarn" class="warn" hidden>No OpenAlex API key in config.ini yet: searches and imports will be very limited.</div>
+  <input type="search" id="fq" placeholder="Search people you follow" autocomplete="off" oninput="filterF()">
+  <div id="fqNone" class="muted" hidden>Nobody you follow matches.</div>
   <div id="follows" class="muted">Loading...</div>
 </div>
+<dialog id="unfollowDlg"><h3 id="ufTitle" style="margin-top:0"></h3><p id="ufText"></p>
+  <div class="row"><button class="btn" value="cancel" id="ufCancel">Cancel</button>
+  <button class="btn" id="ufKeep">Unfollow, keep papers</button>
+  <button class="btn danger" id="ufDelete">Unfollow and delete papers</button></div></dialog>
 
 <div class="panel">
   <h2>Follow someone new</h2>
@@ -71,9 +87,17 @@ async function api(path,body){
   const r=await fetch(path,opt);let d={};try{d=await r.json();}catch(e){}
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d;}
 const defaultSince=(new Date().getFullYear()-1)+'-01-01';
-let follows=[],results=[];
+let follows=[],results=[],recent=[];  // recent: people followed on this visit, shown at the bottom until the page is reopened
 // ---- Keyboard shortcuts ----
+// Dark / light mode (L by default), remembered in this browser and shared by the review and Settings pages.
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t);}catch(e){}
+  const b=document.getElementById('themeBtn');if(b){b.textContent=t==='light'?'🌙':'☀️';b.title=(t==='light'?'Dark':'Light')+' mode';}}
+function toggleTheme(){setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');}
+addEventListener('storage',e=>{if(e.key==='theme')setTheme(e.newValue==='light'?'light':'dark');});
 let shortcuts=[],listening=null;
+document.addEventListener('keydown',e=>{const t=e.target;if(listening!==null||['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat)return;
+  const a=shortcuts.find(x=>x.id==='theme');if((a?a.keys:['KeyL']).includes(e.code)){e.preventDefault();toggleTheme();}});
+setTheme(document.documentElement.dataset.theme);
 function keyLabel(c){const m={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backspace:'Backspace',Delete:'Delete',Home:'Home',End:'End',PageUp:'Page Up',PageDown:'Page Down',Insert:'Insert',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'};
   return m[c]||c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad(\d)$/,'Num $1');}
 async function loadKeys(){try{shortcuts=(await api('/api/shortcuts')).actions;renderKeys();}catch(e){$('keys').innerHTML=`<tr><td class="error">Could not load shortcuts: ${esc(e.message)}</td></tr>`;}}
@@ -95,7 +119,9 @@ document.addEventListener('keydown',e=>{if(listening===null)return;e.preventDefa
   shortcuts[i].keys.push(e.code);listening=null;saveKeys(note);},true);
 
 async function load(){
-  try{const d=await api('/api/follows');follows=d.follows;$('keyWarn').hidden=d.hasKey;render();}
+  try{const d=await api('/api/follows');
+    follows=d.follows.filter(f=>!recent.includes(f.author_id)).concat(recent.map(id=>d.follows.find(f=>f.author_id===id)).filter(Boolean));
+    $('keyWarn').hidden=d.hasKey;render();}
   catch(e){$('follows').textContent='Could not load: '+e.message;}}
 function lastLine(f){
   if(!f.last_import)return 'Not imported yet.';
@@ -105,7 +131,7 @@ function lastLine(f){
 function render(){
   if(!follows.length){$('follows').innerHTML='<p class="muted">Nobody yet. Search for a researcher below.</p>';return;}
   $('follows').className='';
-  $('follows').innerHTML=follows.map((f,i)=>`<div class="person">
+  $('follows').innerHTML=follows.map((f,i)=>`<div class="person" id="person${i}" data-q="${esc(fold(f.name+' '+f.institution))}">
     <div class="toolbar"><div><span class="name">${esc(f.name)}</span> <span class="muted">${esc(f.institution)} · <a href="https://openalex.org/authors/${esc(f.author_id)}" target="_blank" rel="noopener noreferrer">OpenAlex profile</a></span></div>
     <button class="btn danger" onclick="removeF(${i})">Unfollow</button></div>
     <div class="opts">
@@ -114,15 +140,37 @@ function render(){
       <label>Published since <input type="date" value="${esc(f.since)}" onchange="setF(${i},'since',this.value)"></label>
       <button class="btn" onclick="counts(${i})">How many?</button>
     </div>
-    <div class="muted" id="info${i}">${esc(lastLine(f))}</div></div>`).join('');}
+    <div class="muted" id="info${i}">${esc(lastLine(f))}</div></div>`).join('');filterF();}
+const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filterF(){const words=fold($('fq').value).split(/\s+/).filter(Boolean);let shown=0;
+  document.querySelectorAll('#follows .person').forEach(el=>{const ok=words.every(w=>el.dataset.q.includes(w));el.hidden=!ok;if(ok)shown++;});
+  $('fqNone').hidden=!follows.length||shown>0;}
 async function saveF(f){await api('/api/follows/save',f);}
 async function setF(i,field,val){
   const f=follows[i];f[field]=field==='since'?val:(val?1:0);
   try{await saveF(f);$('info'+i).className='good';$('info'+i).textContent='Saved.';}
   catch(e){$('info'+i).className='error';$('info'+i).textContent='Not saved: '+e.message;}}
+// Unfollow: ask whether to also delete the papers that are in your list only because of this person.
 async function removeF(i){
-  const f=follows[i];if(!confirm('Stop following '+f.name+'? Papers already imported stay in your list.'))return;
-  try{await api('/api/follows/delete',{author_id:f.author_id});await load();}catch(e){alert('Could not unfollow: '+e.message);}}
+  const f=follows[i];let im={papers:0,kept:0,deletable:0};
+  try{im=await api('/api/follows/impact',{author_id:f.author_id});}catch(e){}
+  const n=v=>v+' paper'+(v===1?'':'s');
+  $('ufTitle').textContent='Stop following '+f.name+'?';
+  $('ufText').textContent=!im.papers?'No papers in your list came only from '+f.name+'.':
+    n(im.papers)+' in your list came only from following '+f.name+'.'+
+    (im.deletable?' Delete '+(im.deletable===1?'it':'them')+' too? This cannot be undone.':'')+
+    (im.kept?' '+n(im.kept)+' you marked Interested or Maybe will stay either way.':'')+
+    ' Papers that also came from your Scholar alerts or other researchers you follow always stay.';
+  $('ufDelete').hidden=!im.deletable;$('ufDelete').textContent='Unfollow and delete '+n(im.deletable);
+  $('ufKeep').textContent=im.deletable?'Unfollow, keep papers':'Unfollow';
+  const dlg=$('unfollowDlg');
+  const choice=await new Promise(res=>{$('ufCancel').onclick=()=>dlg.close();$('ufKeep').onclick=()=>{res('keep');dlg.close();};
+    $('ufDelete').onclick=()=>{res('delete');dlg.close();};dlg.onclose=()=>res(null);dlg.showModal();$('ufCancel').focus();});
+  if(!choice)return;
+  try{const r=await api('/api/follows/delete',{author_id:f.author_id,delete_papers:choice==='delete'});
+    recent=recent.filter(id=>id!==f.author_id);await load();
+    if(r.deleted)alert('Unfollowed '+f.name+' and deleted '+n(r.deleted)+'.');}
+  catch(e){alert('Could not unfollow: '+e.message);}}
 async function counts(i){
   const f=follows[i],el=$('info'+i);el.className='muted';el.textContent='Counting...';
   try{const c=await api('/api/follows/counts',f);
@@ -144,7 +192,9 @@ async function search(ev){
 async function follow(i,btn){
   const a=results[i];btn.disabled=true;
   try{await saveF({author_id:a.id,name:a.name,institution:a.institution,papers:1,citations:0,since:defaultSince});
-    btn.textContent='Following';await load();}
+    btn.textContent='Following';recent=recent.filter(id=>id!==a.id).concat(a.id);await load();
+    const el=$('person'+(follows.length-1));$('fq').value='';filterF();
+    if(el){el.classList.add('fresh');el.scrollIntoView({behavior:'smooth',block:'center'});}}
   catch(e){btn.disabled=false;alert('Could not follow: '+e.message);}}
 
 async function startImport(){

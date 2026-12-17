@@ -893,6 +893,7 @@ SHORTCUT_ACTIONS = [
     ('open', 'Open the paper', ['KeyE', 'KeyO']),
     ('abstract', 'Show / hide the full abstract', ['KeyA']),
     ('mentions', 'Show / hide Scholar mentions', ['KeyM']),
+    ('theme', 'Dark / light mode', ['KeyL']),
 ]
 KEY_CODE_RE = re.compile(r'^[A-Za-z][A-Za-z0-9]{0,24}$')
 RESERVED_KEYS = {'Escape', 'Tab', 'Enter', 'NumpadEnter', 'Space'}
@@ -950,10 +951,37 @@ def save_follow(conn, data):
     return {'ok': True}
 
 
+def follow_only_papers(conn, aid):
+    """Papers that are in the list only because of this follow (no Scholar alert, no other followed researcher),
+    with their decision: [(paper_id, status)]."""
+    return conn.execute("""
+        SELECT p.paper_id, coalesce(d.status, '') FROM papers p LEFT JOIN decisions d USING(paper_id)
+        WHERE EXISTS (SELECT 1 FROM mentions m WHERE m.paper_id=p.paper_id AND m.email_id LIKE ?)
+          AND NOT EXISTS (SELECT 1 FROM mentions m WHERE m.paper_id=p.paper_id AND m.email_id NOT LIKE ?)""",
+        ('openalex:%s:%%' % aid, 'openalex:%s:%%' % aid)).fetchall()
+
+
+def follow_impact(conn, data):
+    """What unfollowing would leave behind: papers only this follow brought in, and how many of them you kept."""
+    rows = follow_only_papers(conn, str(data.get('author_id') or ''))
+    kept = sum(1 for _, st in rows if st in ('Interested', 'Maybe'))
+    return {'papers': len(rows), 'kept': kept, 'deletable': len(rows) - kept}
+
+
 def delete_follow(conn, data):
+    """Stop following. With delete_papers, also delete the papers only this follow brought in,
+    except ones you marked Interested or Maybe."""
+    aid = str(data.get('author_id') or '')
+    deleted = 0
     with conn:
-        conn.execute('DELETE FROM follows WHERE author_id=?', (str(data.get('author_id') or ''),))
-    return {'ok': True}
+        if data.get('delete_papers'):
+            ids = [(pid,) for pid, st in follow_only_papers(conn, aid) if st not in ('Interested', 'Maybe')]
+            for table in ('paper_scores', 'decisions', 'aliases', 'mentions'):
+                conn.executemany('DELETE FROM %s WHERE paper_id=?' % table, ids)
+            conn.executemany('DELETE FROM papers WHERE paper_id=?', ids)
+            deleted = len(ids)
+        conn.execute('DELETE FROM follows WHERE author_id=?', (aid,))
+    return {'ok': True, 'deleted': deleted}
 
 
 def author_work_titles(cfg, aid):
@@ -1480,10 +1508,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, out)
                 finally:
                     conn.close()
-            if self.path in ('/api/follows/save', '/api/follows/delete'):
+            if self.path in ('/api/follows/save', '/api/follows/delete', '/api/follows/impact'):
                 conn = db()
                 try:
-                    return self._send(200, (save_follow if self.path.endswith('save') else delete_follow)(conn, data))
+                    fn = {'save': save_follow, 'delete': delete_follow, 'impact': follow_impact}[self.path.rsplit('/', 1)[1]]
+                    return self._send(200, fn(conn, data))
                 finally:
                     conn.close()
             if self.path == '/api/shortcuts':
